@@ -32,8 +32,7 @@ a{color:#78baff}
 #rom-search::placeholder{color:#8d9aa7}
 #rom-search:focus{border-color:#459bea;box-shadow:0 0 0 3px rgba(57,152,244,.14)}
 .search-icon{position:absolute;left:14px;top:10px;color:#93a2b0;font-size:15px;pointer-events:none}
-.top-actions{display:flex;gap:8px}
-.top-action{height:36px;min-width:36px;padding:0 10px;border:1px solid #3a4652;border-radius:9px;background:#222c36;color:#c7d1dc;font-size:12px}
+.top-actions{display:flex;align-items:center;gap:8px}.top-action{width:38px;height:38px;min-width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;border:1px solid #3a4652;border-radius:9px;background:#222c36;color:#c7d1dc;font-family:Arial,sans-serif;font-size:18px;line-height:1;text-align:center;cursor:pointer;overflow:hidden}.top-action:hover{border-color:#459bea;background:#2b3946;color:#fff}.top-action:focus-visible{outline:2px solid #8bc8ff;outline-offset:2px}.more-wrap{position:relative}.more-menu{position:absolute;z-index:30;right:0;top:44px;width:190px;padding:5px;border:1px solid #3b4854;border-radius:10px;background:#202a34;box-shadow:0 14px 34px rgba(0,0,0,.4)}.more-menu[hidden]{display:none}.more-menu button{width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:#dce5ed;text-align:left;font:inherit;font-size:11px;cursor:pointer}.more-menu button:hover,.more-menu button:focus-visible{outline:0;background:#304456;color:#fff}.sidebar-collapsed .app-shell{grid-template-columns:minmax(0,1fr)}.sidebar-collapsed .sidebar{display:none}.rom-list.grid-view{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:10px}.rom-list.grid-view .rom-item{min-height:100px;grid-template-columns:1fr;align-content:space-between;gap:10px;padding:12px;border:1px solid #35414c;border-radius:9px;background:#222c36}.rom-list.grid-view .rom-item:hover{border-color:#4b91c9;background:#273746}.rom-list.grid-view .rom-item .archive-link{justify-self:start}
 .page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:25px 0 18px}
 .crumbs{color:#8e9ba8;font-size:11px;margin-bottom:8px}.crumbs span{color:#d7e0e9}
 .page-head h1{margin:0;color:#f3f6fa;font-size:22px;font-weight:650;letter-spacing:-.025em}
@@ -89,9 +88,20 @@ a{color:#78baff}
 </aside>
 <main class="workspace">
   <div class="topbar">
-    <div class="menu-mark" aria-hidden="true">☰</div>
+    <button class="top-action menu-toggle" id="sidebar-toggle" type="button" aria-label="Hide navigation sidebar" aria-pressed="false" title="Hide navigation">☰</button>
     <div class="top-search"><span class="search-icon">⌕</span><input id="rom-search" type="search" placeholder="Search files and folders..." autocomplete="off" aria-label="Search ROMs"></div>
-    <div class="top-actions"><span class="top-action" aria-hidden="true">▦</span><span class="top-action" aria-hidden="true">⋮</span></div>
+    <div class="top-actions">
+      <button class="top-action view-toggle" id="view-toggle" type="button" aria-label="Switch to grid view" aria-pressed="false" title="Switch view">▦</button>
+      <div class="more-wrap"><button class="top-action more-toggle" id="more-toggle" type="button" aria-label="More options" aria-expanded="false" aria-haspopup="true" title="More options">⋮</button>
+        <div class="more-menu" id="more-menu" hidden role="menu" aria-label="Directory options">
+          <button type="button" role="menuitem" data-sort="name-asc">Sort: Name A–Z</button>
+          <button type="button" role="menuitem" data-sort="name-desc">Sort: Name Z–A</button>
+          <button type="button" role="menuitem" data-sort="size-desc">Sort: Largest first</button>
+          <button type="button" role="menuitem" data-sort="size-asc">Sort: Smallest first</button>
+          <button type="button" role="menuitem" data-sort="default">Restore original order</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="page-head">
     <div><div class="crumbs">Game Library / <span>ROM Collection</span></div><h1>ROM Collection</h1><p>Browse, search, and filter your available files.</p></div>
@@ -33649,7 +33659,7 @@ a{color:#78baff}
 </main>
 <script>
 (() => {
- const search=document.getElementById("rom-search"),items=Array.from(document.querySelectorAll("#rom-list .rom-item")),results=document.getElementById("rom-results"),formatFilter=document.getElementById("rom-filter"),minSize=document.getElementById("rom-min-size"),maxSize=document.getElementById("rom-max-size"),quickButtons=Array.from(document.querySelectorAll(".quick-filter")),applyButton=document.getElementById("apply-filters"),clearButton=document.getElementById("clear-filters");
+ const search=document.getElementById("rom-search"),list=document.getElementById("rom-list"),items=Array.from(document.querySelectorAll("#rom-list .rom-item")),results=document.getElementById("rom-results"),formatFilter=document.getElementById("rom-filter"),minSize=document.getElementById("rom-min-size"),maxSize=document.getElementById("rom-max-size"),quickButtons=Array.from(document.querySelectorAll(".quick-filter")),applyButton=document.getElementById("apply-filters"),clearButton=document.getElementById("clear-filters"),sidebarToggle=document.getElementById("sidebar-toggle"),viewToggle=document.getElementById("view-toggle"),moreToggle=document.getElementById("more-toggle"),moreMenu=document.getElementById("more-menu");
  if(!search||!results||!formatFilter)return;
  const romExt=new Set([".nds",".gba",".gb",".gbc",".nes",".fds",".sfc",".smc",".fig",".z64",".n64",".v64",".3ds",".cci",".cxi",".3dsx",".vb",".sms",".md",".gen",".smd",".32x",".gg",".chd",".cue",".iso",".bin",".pbp",".cso",".wad",".d64",".t64",".crt",".prg",".adf",".adz",".a26",".a52",".a78",".j64",".jag",".abs",".lnx",".col",".cv",".ngp",".ngc",".pce",".ws",".wsc"]);
  const groups={
@@ -33675,7 +33685,7 @@ a{color:#78baff}
   const href=link?.getAttribute("href")||"";
   const linkText=(link?.textContent||"").toLowerCase();
   const ext=extOf(item);
-  return {item,title,linkText,href:href.toLowerCase(),ext,size:sizeOf(item),system:classifySystem(item,ext,title,href)};
+  return {item,title,linkText,href:href.toLowerCase(),ext,size:sizeOf(item),system:classifySystem(item,ext,title,href),originalIndex:items.indexOf(item)};
  });
  for(const button of quickButtons){
   const system=button.dataset.system;
@@ -33694,6 +33704,12 @@ a{color:#78baff}
  search?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();filter()}});
  clearButton?.addEventListener("click",()=>{search.value="";formatFilter.value="all";minSize.value="";maxSize.value="";quickButtons.forEach(b=>b.classList.toggle("active",b.dataset.system==="all"));filter()});
  results.textContent="Showing "+items.length.toLocaleString()+" of "+items.length.toLocaleString()+" ROM files";
+ sidebarToggle?.addEventListener("click",()=>{const collapsed=document.body.classList.toggle("sidebar-collapsed");sidebarToggle.setAttribute("aria-pressed",String(collapsed));sidebarToggle.setAttribute("aria-label",collapsed?"Show navigation sidebar":"Hide navigation sidebar");sidebarToggle.title=collapsed?"Show navigation":"Hide navigation"});
+ viewToggle?.addEventListener("click",()=>{const grid=list.classList.toggle("grid-view");viewToggle.setAttribute("aria-pressed",String(grid));viewToggle.setAttribute("aria-label",grid?"Switch to list view":"Switch to grid view");viewToggle.title=grid?"Switch to list view":"Switch to grid view";viewToggle.textContent=grid?"☰":"▦"});
+ moreToggle?.addEventListener("click",()=>{const open=moreMenu.hidden;moreMenu.hidden=!open;moreToggle.setAttribute("aria-expanded",String(open))});
+ moreMenu?.addEventListener("click",event=>{const button=event.target.closest("[data-sort]");if(!button)return;const mode=button.dataset.sort;const sorted=[...metadata];if(mode==="name-asc")sorted.sort((a,b)=>a.title.localeCompare(b.title));else if(mode==="name-desc")sorted.sort((a,b)=>b.title.localeCompare(a.title));else if(mode==="size-desc")sorted.sort((a,b)=>(b.size??-1)-(a.size??-1));else if(mode==="size-asc")sorted.sort((a,b)=>(a.size??Infinity)-(b.size??Infinity));else sorted.sort((a,b)=>a.originalIndex-b.originalIndex);sorted.forEach(entry=>list.appendChild(entry.item));moreMenu.hidden=true;moreToggle.setAttribute("aria-expanded","false");});
+ document.addEventListener("click",event=>{if(!event.target.closest(".more-wrap")){moreMenu.hidden=true;moreToggle?.setAttribute("aria-expanded","false")}});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&moreMenu&&!moreMenu.hidden){moreMenu.hidden=true;moreToggle?.setAttribute("aria-expanded","false");moreToggle?.focus()}});
  filter();
 })();
 </script>
