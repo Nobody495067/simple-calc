@@ -92,6 +92,9 @@ jobs:
           print(f"All six parts complete. Copied {total} files.", flush=True)
           PY
 
+      - name: Automatically sort ROM directory
+        run: python3 scripts/sort_rom_directory.py
+
       - name: Check static export
         run: |
           # library.html resolves both manifests relative to /calc/ on GitHub Pages.
