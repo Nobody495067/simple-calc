@@ -107,7 +107,7 @@ def main() -> None:
 
     # Keep Pokémon entries at the top, while sorting both groups consistently.
     pokemon = [card for card in cards if re.search(r"pok[eé]mon|sword\s+and\s+shield", title_of(card), re.I)]
-    other = [card for card in cards if not re.search(r"pok[eé]mon|sword\\s+and\\s+shield", title_of(card), re.I)]
+    other = [card for card in cards if not re.search(r"pok[eé]mon|sword\s+and\s+shield", title_of(card), re.I)]
     pokemon.sort(key=natural_key)
     other.sort(key=natural_key)
     ordered = pokemon + other
