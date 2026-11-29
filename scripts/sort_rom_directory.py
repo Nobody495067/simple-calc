@@ -33,8 +33,9 @@ def title_of(article: str) -> str:
 
 def natural_key(article: str):
     title = title_of(article).casefold()
+    # Tag each token so Python never compares an integer directly with text.
     return tuple(
-        int(part) if part.isdigit() else part
+        (0, int(part)) if part.isdigit() else (1, part)
         for part in NUMBER_PART_RE.split(title)
     )
 
