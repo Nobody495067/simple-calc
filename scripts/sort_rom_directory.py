@@ -124,6 +124,12 @@ def main() -> None:
     if updated != html:
         PAGE.write_text(updated, encoding="utf-8")
 
+    # The Pages workflow runs this script after Vite has copied public/ into
+    # dist/client. Mirror the synchronized page into the actual deploy output.
+    published_page = Path("dist/client/calc/directory.html")
+    if published_page.is_file():
+        published_page.write_text(updated, encoding="utf-8")
+
     print(
         f"Sorted {len(cards)} ROM entries "
         f"({len(pokemon)} Pokémon entries pinned first, {len(other)} others alphabetized)."
