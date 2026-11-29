@@ -65,9 +65,9 @@ def github_rom_cards() -> list[str]:
         label = "Download GBA ZIP" if ext == ".zip" and re.search(r"\bgba\b", name, re.I) else ("Download ZIP" if ext == ".zip" else f"Download {ext[1:].upper()}")
         href = "roms/" + quote(name, safe="()!._-")
         cards.append(
-            '<article class="rom-item">\\n'
-            f'  <h3>{escape(title)}</h3>\\n'
-            f'  <a class="archive-link" href="{href}">{label}</a>\\n'
+            '<article class="rom-item">\n'
+            f'  <h3>{escape(title)}</h3>\n'
+            f'  <a class="archive-link" href="{href}">{label}</a>\n'
             '</article>'
         )
     return cards
@@ -83,7 +83,7 @@ def sync_github_rom_cards(html: str) -> str:
     if end < start:
         raise SystemExit("GitHub ROM markers are out of order; no changes made.")
     cards = github_rom_cards()
-    body = "\\n" + "\\n".join(cards) + "\\n" if cards else "\\n"
+    body = "\n" + "\n".join(cards) + "\n" if cards else "\n"
     return html[:start] + body + html[end:]
 
 def main() -> None:
