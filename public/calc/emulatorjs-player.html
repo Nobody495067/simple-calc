@@ -16,11 +16,18 @@ label{display:grid;gap:7px;color:#cdd8d0;font-size:13px;font-weight:700}
 select,input,button{width:100%;min-height:42px;padding:9px 11px;border:1px solid #3b5142;border-radius:9px;background:#101813;color:#f4f7f5;font:inherit}
 button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}button:hover{background:#319651}
 .note{color:var(--muted);font-size:13px;line-height:1.5}
-#game{width:100%;min-height:460px;margin-top:14px;background:#000;border-radius:10px;overflow:hidden}
+#game-stage{position:relative;margin-top:14px;border-radius:10px;overflow:hidden;background:#000}
+#game{width:100%;min-height:460px;background:#000;overflow:hidden}
 #game canvas{max-width:100%}
+#fullscreen-button{position:absolute;z-index:9999;top:10px;right:10px;width:42px;min-width:42px;height:42px;min-height:42px;padding:8px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(12,18,14,.82);color:#fff;backdrop-filter:blur(6px)}
+#fullscreen-button:hover{background:rgba(38,122,66,.96)}
+#fullscreen-button svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#game-stage:fullscreen{width:100vw;height:100vh;margin:0;border-radius:0;background:#000}
+#game-stage:fullscreen #game{width:100%;height:100%;min-height:100vh}
+#game-stage:fullscreen #game canvas{max-width:100%;max-height:100vh}
 #status{color:var(--green);min-height:1.5em;font-size:13px}
 #archive-entry-wrap[hidden]{display:none}
-@media(max-width:600px){body{padding:12px}#game{min-height:360px}}
+@media(max-width:600px){body{padding:12px}#game{min-height:360px}#game-stage:fullscreen #game{min-height:100vh}}
 </style>
 </head>
 <body>
@@ -60,7 +67,12 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
     </div>
     <p class="note">Choose a compatible game file you are authorized to use. ZIP containers can be unpacked in your browser; arcade/MAME ZIPs are passed through as game archives. Disc systems may need their own BIOS files, and 3DS/PSP/PS1 can be demanding on a Chromebook. Nothing is uploaded.</p>
     <p id="status" role="status" aria-live="polite">Choose a system and a matching game file. Supported formats vary by system; some systems require BIOS files or stronger hardware.</p>
-    <div id="game"></div>
+    <div id="game-stage">
+      <button id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+      </button>
+      <div id="game"></div>
+    </div>
   </section>
   <section class="panel">
     <strong>For your own hosted ROM files</strong>
@@ -77,8 +89,11 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
   const startButton=document.getElementById('start');
   const status=document.getElementById('status');
   const game=document.getElementById('game');
+  const gameStage=document.getElementById('game-stage');
+  const fullscreenButton=document.getElementById('fullscreen-button');
   let currentRomUrl=null;
   let archiveEntries=[];
+  let archiveEntriesByCore={};
   const DATA_PATH='https://cdn.emulatorjs.org/stable/data/';
   const extensions={
     gba:['.gba'],nes:['.nes','.fds','.unf','.unif'],snes:['.sfc','.smc','.fig'],
@@ -93,8 +108,30 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
     '3do':['.iso','.cue','.chd'],coleco:['.col','.cv'],ngp:['.ngp','.ngc'],pcfx:['.cue','.chd','.iso'],
     pce:['.pce','.cue','.chd'],ws:['.ws','.wsc']
   };
+  const extensionCoreMap={};
+  for(const [core,exts] of Object.entries(extensions)){
+    for(const ext of exts){
+      if(ext!=='.bin'&&!extensionCoreMap[ext])extensionCoreMap[ext]=core;
+    }
+  }
+  function detectCoreFromName(name){
+    const lower=name.toLowerCase();
+    const match=lower.match(/\.[a-z0-9]+$/);
+    return match?extensionCoreMap[match[0]]||null:null;
+  }
   function matchingEntries(core){
-    return archiveEntries.filter(entry=>extensions[core].some(ext=>entry.name.toLowerCase().endsWith(ext)));
+    return archiveEntriesByCore[core]||[];
+  }
+  function indexArchiveEntries(entries){
+    const index={};
+    for(const core of Object.keys(extensions))index[core]=[];
+    for(const entry of entries){
+      const lower=entry.name.toLowerCase();
+      for(const [core,exts] of Object.entries(extensions)){
+        if(exts.some(ext=>lower.endsWith(ext)))index[core].push(entry);
+      }
+    }
+    archiveEntriesByCore=index;
   }
   function isDirectArchiveRom(file,core){
     return file.name.toLowerCase().endsWith('.zip') && ['arcade','mame2003','dos'].includes(core);
@@ -116,27 +153,59 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
 
   romInput.addEventListener('change',async()=>{
     archiveEntries=[];
+    archiveEntriesByCore={};
     entryWrap.hidden=true;
     const file=romInput.files&&romInput.files[0];
     if(!file)return;
     if(!file.name.toLowerCase().endsWith('.zip')){
-      if(file.name.toLowerCase().endsWith('.nds'))coreSelect.value='nds';
-      status.textContent='Selected '+file.name+'. Choose Extract & Play when ready.';
+      const detected=detectCoreFromName(file.name);
+      if(detected)coreSelect.value=detected;
+      status.textContent=detected
+        ? 'Auto-detected '+coreSelect.options[coreSelect.selectedIndex].text+' from '+file.name+'. Choose Extract & Play when ready.'
+        : 'Selected '+file.name+'. Choose the console manually if it is not detected automatically.';
       return;
     }
-    status.textContent='Reading ZIP contents…';
+    status.textContent='Scanning ZIP file list once…';
     try{
       if(!window.JSZip)throw new Error('The ZIP extractor could not load. Check your connection and try again.');
       const zip=await JSZip.loadAsync(file);
-      archiveEntries=Object.values(zip.files).filter(entry=>!entry.dir && /\.(gba|nes|sfc|smc|nds)$/i.test(entry.name));
+      archiveEntries=Object.values(zip.files).filter(entry=>!entry.dir && /\.[a-z0-9]+$/i.test(entry.name));
+      indexArchiveEntries(archiveEntries);
+      const detectedCores=Object.keys(archiveEntriesByCore).filter(core=>archiveEntriesByCore[core].length);
+      if(detectedCores.length===1)coreSelect.value=detectedCores[0];
       refreshArchiveChoices();
-      status.textContent=archiveEntries.length
-        ? 'Found '+archiveEntries.length+' supported ROM file(s). Choose the one to play.'
+      const compatible=detectedCores.length>0;
+      status.textContent=compatible
+        ? 'Auto-detected '+detectedCores.map(core=>coreSelect.querySelector('option[value="'+core+'"]')?.textContent||core).join(', ')+'. Found '+archiveEntries.length+' file(s) in this ZIP.'
         : 'No supported ROM file was found in this ZIP for the available systems.';
     }catch(error){status.textContent='Could not read this ZIP: '+error.message;}
   });
 
   coreSelect.addEventListener('change',refreshArchiveChoices);
+
+  async function toggleFullscreen(){
+    try{
+      if(document.fullscreenElement===gameStage){
+        await document.exitFullscreen();
+      }else if(gameStage.requestFullscreen){
+        await gameStage.requestFullscreen();
+      }else if(gameStage.webkitRequestFullscreen){
+        gameStage.webkitRequestFullscreen();
+      }else{
+        status.textContent='Fullscreen is not supported by this browser.';
+      }
+    }catch(error){status.textContent='Could not enter fullscreen: '+error.message;}
+  }
+  function syncFullscreenButton(){
+    const active=document.fullscreenElement===gameStage;
+    fullscreenButton.title=active?'Exit fullscreen':'Fullscreen';
+    fullscreenButton.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');
+    fullscreenButton.innerHTML=active
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';
+  }
+  fullscreenButton.addEventListener('click',toggleFullscreen);
+  document.addEventListener('fullscreenchange',syncFullscreenButton);
 
   async function launch(){
     const core=coreSelect.value;
@@ -202,6 +271,7 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
   }
   startButton.addEventListener('click',launch);
   window.addEventListener('beforeunload',()=>{if(currentRomUrl)URL.revokeObjectURL(currentRomUrl);});
+  syncFullscreenButton();
 })();
 </script>
 </body>
