@@ -40,11 +40,58 @@ def natural_key(article: str):
     )
 
 
+
+
+def github_rom_cards() -> list[str]:
+    """Build directory cards from every supported file in public/calc/roms."""
+    from html import escape
+    from urllib.parse import quote
+
+    rom_dir = Path("public/calc/roms")
+    if not rom_dir.is_dir():
+        return []
+    supported = {
+        ".zip", ".gba", ".gb", ".gbc", ".nds", ".nes", ".sfc", ".smc",
+        ".z64", ".n64", ".v64", ".iso", ".chd", ".cue", ".bin", ".pbp",
+        ".cso", ".md", ".gen", ".sms", ".gg", ".32x", ".a26", ".a78",
+    }
+    cards = []
+    for path in sorted(rom_dir.iterdir(), key=lambda p: p.name.casefold()):
+        if not path.is_file() or path.name.startswith(".") or path.suffix.casefold() not in supported:
+            continue
+        name = path.name
+        title = re.sub(r"\.(gba|gb|gbc|nds|nes|sfc|smc|z64|n64|v64|iso|chd|cue|bin|pbp|cso|md|gen|sms|gg|32x|a26|a78|zip)$", "", name, flags=re.I)
+        ext = path.suffix.casefold()
+        label = "Download GBA ZIP" if ext == ".zip" and re.search(r"\bgba\b", name, re.I) else ("Download ZIP" if ext == ".zip" else f"Download {ext[1:].upper()}")
+        href = "roms/" + quote(name, safe="()!._-")
+        cards.append(
+            '<article class="rom-item">\\n'
+            f'  <h3>{escape(title)}</h3>\\n'
+            f'  <a class="archive-link" href="{href}">{label}</a>\\n'
+            '</article>'
+        )
+    return cards
+
+
+def sync_github_rom_cards(html: str) -> str:
+    start_marker = "<!-- GITHUB-ROMS-START -->"
+    end_marker = "<!-- GITHUB-ROMS-END -->"
+    if html.count(start_marker) != 1 or html.count(end_marker) != 1:
+        raise SystemExit("Expected one pair of GitHub ROM markers; no changes made.")
+    start = html.index(start_marker) + len(start_marker)
+    end = html.index(end_marker, start)
+    if end < start:
+        raise SystemExit("GitHub ROM markers are out of order; no changes made.")
+    cards = github_rom_cards()
+    body = "\\n" + "\\n".join(cards) + "\\n" if cards else "\\n"
+    return html[:start] + body + html[end:]
+
 def main() -> None:
     if not PAGE.is_file():
         raise SystemExit(f"ROM directory not found: {PAGE}")
 
     html = PAGE.read_text(encoding="utf-8")
+    html = sync_github_rom_cards(html)
     if html.count(LIST_START) != 1:
         raise SystemExit("Expected exactly one ROM list container; no changes made.")
 
@@ -59,7 +106,7 @@ def main() -> None:
         raise SystemExit("No ROM cards found; no changes made.")
 
     # Keep Pokémon entries at the top, while sorting both groups consistently.
-    pokemon = [card for card in cards if re.search(r"pok[eé]mon", title_of(card), re.I)]
+    pokemon = [card for card in cards if re.search(r"pok[eé]mon|sword\s+and\s+shield", title_of(card), re.I)]
     other = [card for card in cards if not re.search(r"pok[eé]mon", title_of(card), re.I)]
     pokemon.sort(key=natural_key)
     other.sort(key=natural_key)
