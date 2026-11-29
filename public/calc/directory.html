@@ -81,6 +81,7 @@ a{color:#78baff}
       <button type="button" class="quick-filter" data-system="sega">Sega</button>
       <button type="button" class="quick-filter" data-system="playstation">PlayStation</button>
       <button type="button" class="quick-filter" data-system="arcade">Arcade</button>
+      <button type="button" class="quick-filter" data-system="atari">Atari</button>
       <button type="button" class="quick-filter" data-system="other">Other</button>
     </div>
   </section>
@@ -12080,12 +12081,41 @@ a{color:#78baff}
  const search=document.getElementById("rom-search"),items=Array.from(document.querySelectorAll("#rom-list .rom-item")),results=document.getElementById("rom-results"),formatFilter=document.getElementById("rom-filter"),minSize=document.getElementById("rom-min-size"),maxSize=document.getElementById("rom-max-size"),quickButtons=Array.from(document.querySelectorAll(".quick-filter")),clearButton=document.getElementById("clear-filters");
  if(!search||!results||!formatFilter)return;
  const romExt=new Set([".nds",".gba",".gb",".gbc",".nes",".fds",".sfc",".smc",".fig",".z64",".n64",".v64",".3ds",".cci",".cxi",".3dsx",".vb",".sms",".md",".gen",".smd",".32x",".gg",".chd",".cue",".iso",".bin",".pbp",".cso",".wad",".d64",".t64",".crt",".prg",".adf",".adz",".a26",".a52",".a78",".j64",".jag",".abs",".lnx",".col",".cv",".ngp",".ngc",".pce",".ws",".wsc"]);
- const groups={nintendo:new Set([".nds",".gba",".gb",".gbc",".nes",".fds",".sfc",".smc",".fig",".z64",".n64",".v64",".3ds",".cci",".cxi",".3dsx",".vb"]),sega:new Set([".sms",".md",".gen",".smd",".32x",".gg"]),playstation:new Set([".chd",".cue",".iso",".bin",".pbp",".cso"]),arcade:new Set([".zip"])};
- function extOf(item){let href=item.querySelector("a[href]")?.getAttribute("href")||"";try{href=decodeURIComponent(href.split("?")[0])}catch{}const m=href.match(/\.([a-z0-9]+)$/i);if(m)return "."+m[1].toLowerCase();const t=item.querySelector("a")?.textContent||"",n=t.match(/\b([A-Z0-9]{2,5})\b/i);return n?"."+n[1].toLowerCase():""}
+ const groups={
+  nintendo:new Set([".nds",".gba",".gb",".gbc",".nes",".fds",".sfc",".smc",".fig",".z64",".n64",".v64",".3ds",".cci",".cxi",".3dsx",".vb"]),
+  sega:new Set([".sms",".md",".gen",".smd",".32x",".gg"]),
+  playstation:new Set([".chd",".cue",".iso",".bin",".pbp",".cso"]),
+  atari:new Set([".a26",".a52",".a78",".j64",".jag",".abs",".lnx"])
+ };
+ function extOf(item){let href=item.querySelector("a[href]")?.getAttribute("href")||"";try{href=decodeURIComponent(href.split("?")[0])}catch{}const m=href.match(/\.([a-z0-9]+)$/i);if(m)return "."+m[1].toLowerCase();return ""}
  function sizeOf(item){const m=(item.querySelector("a")?.textContent||"").match(/([\d,.]+)\s*(KB|MB|GB)/i);if(!m)return null;const n=parseFloat(m[1].replace(/,/g,"")),u=m[2].toUpperCase();return u==="GB"?n*1024:u==="KB"?n/1024:n}
- function systemMatch(ext,system){if(system==="all")return true;if(system==="other")return !Object.values(groups).some(set=>set.has(ext));return groups[system]?.has(ext)??false}
- function filter(){const q=search.value.trim().toLowerCase(),fmt=formatFilter.value,sys=document.querySelector(".quick-filter.active")?.dataset.system||"all",min=parseFloat(minSize.value),max=parseFloat(maxSize.value);let count=0;
-  for(const item of items){const title=(item.querySelector("h3")?.textContent||"").toLowerCase(),ext=extOf(item),link=(item.querySelector("a")?.textContent||"").toLowerCase(),size=sizeOf(item),nq=q.replace(/^\./,"");const qok=!q||(q==="rom"&&romExt.has(ext))||title.includes(q)||ext.slice(1).includes(nq)||link.includes(q);const fok=fmt==="all"||(fmt==="rom"?romExt.has(ext):fmt==="other"?(!romExt.has(ext)&&ext!==".zip"):ext===fmt);const sok=(minSize.value===""||size===null||size>=min)&&(maxSize.value===""||size===null||size<=max);const ok=qok&&fok&&sok&&systemMatch(ext,sys);item.hidden=!ok;if(ok)count++}
+ function classifySystem(item,ext,title,href){
+  const source=(title+" "+href).toLowerCase();
+  if(/sega|megadrive|mega-drive|genesis|master.?system|game.?gear|saturn|dreamcast|32x/.test(source)||groups.sega.has(ext))return "sega";
+  if(/atari|lynx|jaguar|5200|7800/.test(source)||groups.atari.has(ext))return "atari";
+  if(/playstation|ps1|ps2|ps3|psp|psx|psone/.test(source)||groups.playstation.has(ext))return "playstation";
+  if(/mame|arcade|fbneo|final.?burn|neogeo/.test(source))return "arcade";
+  if(groups.nintendo.has(ext)||/nintendo|gameboy|game-boy|gameboyadvance|game-boy-advance|gba|pokemon|pokémon|nes|snes/.test(source))return "nintendo";
+  return "other";
+ }
+ const metadata=items.map(item=>{
+  const title=(item.querySelector("h3")?.textContent||"").toLowerCase();
+  const link=item.querySelector("a");
+  const href=link?.getAttribute("href")||"";
+  const linkText=(link?.textContent||"").toLowerCase();
+  const ext=extOf(item);
+  return {item,title,linkText,href:href.toLowerCase(),ext,size:sizeOf(item),system:classifySystem(item,ext,title,href)};
+ });
+ for(const button of quickButtons){
+  const system=button.dataset.system;
+  if(system&&system!=="all"){
+   const count=metadata.filter(entry=>entry.system===system).length;
+   button.title=count.toLocaleString()+" matching files";
+   button.dataset.count=String(count);
+  }
+ }
+ function filter(){const q=search.value.trim().toLowerCase(),fmt=formatFilter.value,sys=document.querySelector(".quick-filter.active")?.dataset.system||"all",min=parseFloat(minSize.value),max=parseFloat(maxSize.value);let count=0;const nq=q.replace(/^\./,"");
+  for(const entry of metadata){const {item,title,linkText,ext,size,system}=entry;const qok=!q||(q==="rom"&&romExt.has(ext))||title.includes(q)||ext.slice(1).includes(nq)||linkText.includes(q);const fok=fmt==="all"||(fmt==="rom"?romExt.has(ext):fmt==="other"?(!romExt.has(ext)&&ext!==".zip"):ext===fmt);const sok=(minSize.value===""||size===null||size>=min)&&(maxSize.value===""||size===null||size<=max);const ok=qok&&fok&&sok&&(sys==="all"||system===sys);item.hidden=!ok;if(ok)count++}
   results.textContent="Showing "+count.toLocaleString()+" of "+items.length.toLocaleString()+" files";
  }
  quickButtons.forEach(btn=>btn.addEventListener("click",()=>{quickButtons.forEach(b=>b.classList.toggle("active",b===btn));filter()}));
