@@ -33699,7 +33699,7 @@ a{color:#78baff}
   for(const entry of metadata){const {item,title,linkText,ext,size,system}=entry;const qok=!q||(q==="rom"&&romExt.has(ext))||title.includes(q)||ext.slice(1).includes(nq)||linkText.includes(q);const fok=fmt==="all"||(fmt==="rom"?romExt.has(ext):fmt==="other"?(!romExt.has(ext)&&ext!==".zip"):ext===fmt);const sok=(minSize.value===""||size===null||size>=min)&&(maxSize.value===""||size===null||size<=max);const ok=qok&&fok&&sok&&(sys==="all"||system===sys);item.hidden=!ok;if(ok)count++}
   results.textContent="Showing "+count.toLocaleString()+" of "+items.length.toLocaleString()+" ROM files";
  }
- quickButtons.forEach(btn=>btn.addEventListener("click",()=>{quickButtons.forEach(b=>b.classList.toggle("active",b===btn));}));
+ quickButtons.forEach(btn=>btn.addEventListener("click",()=>{quickButtons.forEach(b=>b.classList.toggle("active",b===btn));filter();}));
  applyButton?.addEventListener("click",filter);
  search?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();filter()}});
  clearButton?.addEventListener("click",()=>{search.value="";formatFilter.value="all";minSize.value="";maxSize.value="";quickButtons.forEach(b=>b.classList.toggle("active",b.dataset.system==="all"));filter()});
