@@ -57,15 +57,15 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
           </optgroup>
         </select>
       </label>
-      <label>Choose a ROM or ZIP file
-        <input id="rom" type="file" accept=".zip,.gba,.gb,.gbc,.nes,.sfc,.smc,.nds,application/zip,application/octet-stream">
+      <label>Choose ROM file(s)
+        <input id="rom" type="file" multiple accept=".zip,.gba,.gb,.gbc,.nes,.sfc,.smc,.nds,.cue,.bin,.chd,.iso,.pbp,application/zip,application/octet-stream">
       </label>
       <label id="archive-entry-wrap" hidden>ROM inside ZIP
         <select id="archive-entry"></select>
       </label>
       <button id="start" type="button">Extract &amp; Play</button>
     </div>
-    <p class="note">Choose a compatible game file you are authorized to use. ZIP containers can be unpacked in your browser; arcade/MAME ZIPs are passed through as game archives. Disc systems may need their own BIOS files, and 3DS/PSP/PS1 can be demanding on a Chromebook. Nothing is uploaded.</p>
+    <p class="note">Choose a compatible game file you are authorized to use. For disc games, select the .cue file and every .bin track together (or choose a ZIP containing them). A lone .bin can also be tried with a compatible console. ZIPs are handled in your browser; nothing is uploaded.</p>
     <p id="status" role="status" aria-live="polite">Choose a system and a matching game file. Supported formats vary by system; some systems require BIOS files or stronger hardware.</p>
     <div id="game-stage">
       <button id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen">
@@ -155,8 +155,15 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
     archiveEntries=[];
     archiveEntriesByCore={};
     entryWrap.hidden=true;
-    const file=romInput.files&&romInput.files[0];
-    if(!file)return;
+    const files=Array.from(romInput.files||[]);
+    if(!files.length)return;
+    const file=files[0];
+    const selectedDiscFiles=files.length>1 && files.every(item=>/\.(cue|bin)$/i.test(item.name));
+    if(selectedDiscFiles){
+      status.textContent=files.length+' disc files selected. Choose the matching console, then Extract & Play.';
+      return;
+    }
+    if(files.length>1){status.textContent='For multiple files, select only a matching .cue and its .bin track files.';return;}
     if(!file.name.toLowerCase().endsWith('.zip')){
       const detected=detectCoreFromName(file.name);
       if(detected)coreSelect.value=detected;
@@ -209,12 +216,38 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
 
   async function launch(){
     const core=coreSelect.value;
-    const file=romInput.files&&romInput.files[0];
+    const files=Array.from(romInput.files||[]);
+    const file=files[0];
     if(!file){status.textContent='Choose a compatible ROM or ZIP file first.';return;}
+    const selectedDiscFiles=files.length>1 && files.every(item=>/\.(cue|bin)$/i.test(item.name));
+    if(files.length>1 && !selectedDiscFiles){status.textContent='For multiple files, select only a matching .cue and its .bin track files.';return;}
     startButton.disabled=true;
     status.textContent='Preparing game…';
     try{
       let romBlob=file;
+      let passFileDirectly=false;
+      if(selectedDiscFiles){
+        const cueFiles=files.filter(item=>/\.cue$/i.test(item.name));
+        if(cueFiles.length){
+          const cueText=await cueFiles[0].text();
+          const referenced=[...cueText.matchAll(/FILE\\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
+          const available=new Set(files.map(item=>item.name.toLowerCase()));
+          const missing=referenced.filter(name=>!available.has(name));
+          if(missing.length)throw new Error('The CUE sheet references BIN file(s) you did not select: '+missing.join(', ')+'. Select the .cue and all matching .bin files together.');
+        }
+        const bundle=new JSZip();
+        for(const item of files)bundle.file(item.name,item);
+        const zipped=await bundle.generateAsync({type:'blob',compression:'STORE'});
+        romBlob=new File([zipped],(cueFiles[0]?.name||file.name.replace(/\.bin$/i,''))+'.zip',{type:'application/zip'});
+        passFileDirectly=true;
+      }else if(/\.cue$/i.test(file.name)){
+        const cueText=await file.text();
+        const referenced=[...cueText.matchAll(/FILE\\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
+        if(referenced.length)throw new Error('This CUE sheet needs its matching BIN track file(s). Select the .cue and all matching .bin files together.');
+        passFileDirectly=true;
+      }else if(/\.bin$/i.test(file.name)){
+        passFileDirectly=true;
+      }
       if(file.name.toLowerCase().endsWith('.zip') && !isDirectArchiveRom(file,core)){
         if(!window.JSZip)throw new Error('The ZIP extractor could not load. Refresh the page and try again.');
         const zip=await JSZip.loadAsync(file);
@@ -222,8 +255,14 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
         const selectedName=entrySelect.value || (matches[0]&&matches[0].name);
         const selected=matches.find(entry=>entry.name===selectedName);
         if(!selected)throw new Error('No matching ROM was found in this ZIP for the selected system.');
-        romBlob=await selected.async('blob');
-        status.textContent='ZIP extracted. Loading EmulatorJS…';
+        const hasCueAndBin=archiveEntries.some(entry=>/\.cue$/i.test(entry.name)) && archiveEntries.some(entry=>/\.bin$/i.test(entry.name));
+        if(hasCueAndBin && /\.cue$/i.test(selected.name)){
+          romBlob=file;
+          passFileDirectly=true;
+        }else{
+          romBlob=await selected.async('blob');
+          status.textContent='ZIP extracted. Loading EmulatorJS…';
+        }
       }else{
         const lower=file.name.toLowerCase();
         if(!extensions[core].some(ext=>lower.endsWith(ext))){
@@ -232,11 +271,12 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
       }
 
       if(currentRomUrl)URL.revokeObjectURL(currentRomUrl);
-      currentRomUrl=URL.createObjectURL(romBlob);
+      currentRomUrl=null;
+      if(!passFileDirectly)currentRomUrl=URL.createObjectURL(romBlob);
       window.EJS_player='#game';
       window.EJS_core=core;
-      window.EJS_gameUrl=currentRomUrl;
-            window.EJS_gameName=file.name.replace(/\.[^.]+$/, '');
+      window.EJS_gameUrl=passFileDirectly?romBlob:currentRomUrl;
+      window.EJS_gameName=(selectedDiscFiles?(files.find(item=>/\.cue$/i.test(item.name))?.name||file.name):file.name).replace(/\.[^.]+$/, '');
       // Keep saves and save states isolated for each selected ROM.
       let gameId=2166136261;
       for(const char of (core+':'+file.name).toLowerCase()){
