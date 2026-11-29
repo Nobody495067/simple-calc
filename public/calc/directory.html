@@ -55,7 +55,7 @@ a{color:#78baff}
 .format-control select{max-width:180px;border:0;background:transparent;color:#e7edf3;font:inherit;outline:none}.format-control option{background:#202831;color:#fff}
 .size-control span{display:flex;align-items:center;gap:5px;color:#aebbc7}.size-control input{width:55px;padding:4px 6px;border:1px solid #46535f;border-radius:5px;background:#171e25;color:#fff;font:inherit}
 .clear-filter{padding:8px 11px;border:1px solid #3b4753;border-radius:7px;background:#222c36;color:#bdc7d1;font:inherit;font-size:10px;cursor:pointer}
-.clear-filter:hover{border-color:#459bea;color:#fff}
+.clear-filter:hover{border-color:#459bea;color:#fff}.apply-filters{padding:8px 15px;border:1px solid #2f8fda;border-radius:7px;background:#287fc4;color:#fff;font:inherit;font-size:10px;font-weight:750;cursor:pointer}.apply-filters:hover{background:#3998e5;border-color:#58adf4}.apply-filters:focus-visible,.clear-filter:focus-visible{outline:2px solid #8bc8ff;outline-offset:2px}
 .results-line{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid #35414c;border-bottom:1px solid #35414c;background:#222c36;color:#8998a6;font-size:10px;letter-spacing:.08em}
 #rom-results{margin:0;color:#bdc8d3;font-size:11px;letter-spacing:0}.rom-list{display:grid;gap:0;margin:0;padding:0 8px 10px}
 .rom-item[hidden]{display:none}
@@ -107,6 +107,7 @@ a{color:#78baff}
         </select></label>
         <label class="size-control">Smaller than <span><input id="rom-max-size" type="number" min="0" step="1" placeholder="Any"> MB</span></label>
         <label class="size-control">Larger than <span><input id="rom-min-size" type="number" min="0" step="1" placeholder="Any"> MB</span></label>
+        <button id="apply-filters" class="apply-filters" type="button">Apply filters</button>
         <button id="clear-filters" class="clear-filter" type="button">Reset filters</button>
       </div>
     </div>
@@ -33648,7 +33649,7 @@ a{color:#78baff}
 </main>
 <script>
 (() => {
- const search=document.getElementById("rom-search"),items=Array.from(document.querySelectorAll("#rom-list .rom-item")),results=document.getElementById("rom-results"),formatFilter=document.getElementById("rom-filter"),minSize=document.getElementById("rom-min-size"),maxSize=document.getElementById("rom-max-size"),quickButtons=Array.from(document.querySelectorAll(".quick-filter")),clearButton=document.getElementById("clear-filters");
+ const search=document.getElementById("rom-search"),items=Array.from(document.querySelectorAll("#rom-list .rom-item")),results=document.getElementById("rom-results"),formatFilter=document.getElementById("rom-filter"),minSize=document.getElementById("rom-min-size"),maxSize=document.getElementById("rom-max-size"),quickButtons=Array.from(document.querySelectorAll(".quick-filter")),applyButton=document.getElementById("apply-filters"),clearButton=document.getElementById("clear-filters");
  if(!search||!results||!formatFilter)return;
  const romExt=new Set([".nds",".gba",".gb",".gbc",".nes",".fds",".sfc",".smc",".fig",".z64",".n64",".v64",".3ds",".cci",".cxi",".3dsx",".vb",".sms",".md",".gen",".smd",".32x",".gg",".chd",".cue",".iso",".bin",".pbp",".cso",".wad",".d64",".t64",".crt",".prg",".adf",".adz",".a26",".a52",".a78",".j64",".jag",".abs",".lnx",".col",".cv",".ngp",".ngc",".pce",".ws",".wsc"]);
  const groups={
@@ -33686,11 +33687,13 @@ a{color:#78baff}
  }
  function filter(){const q=search.value.trim().toLowerCase(),fmt=formatFilter.value,sys=document.querySelector(".quick-filter.active")?.dataset.system||"all",min=parseFloat(minSize.value),max=parseFloat(maxSize.value);let count=0;const nq=q.replace(/^\./,"");
   for(const entry of metadata){const {item,title,linkText,ext,size,system}=entry;const qok=!q||(q==="rom"&&romExt.has(ext))||title.includes(q)||ext.slice(1).includes(nq)||linkText.includes(q);const fok=fmt==="all"||(fmt==="rom"?romExt.has(ext):fmt==="other"?(!romExt.has(ext)&&ext!==".zip"):ext===fmt);const sok=(minSize.value===""||size===null||size>=min)&&(maxSize.value===""||size===null||size<=max);const ok=qok&&fok&&sok&&(sys==="all"||system===sys);item.hidden=!ok;if(ok)count++}
-  results.textContent="Showing "+count.toLocaleString()+" of "+items.length.toLocaleString()+" files";
+  results.textContent="Showing "+count.toLocaleString()+" of "+items.length.toLocaleString()+" ROM files";
  }
- quickButtons.forEach(btn=>btn.addEventListener("click",()=>{quickButtons.forEach(b=>b.classList.toggle("active",b===btn));filter()}));
- [search,formatFilter,minSize,maxSize].forEach(el=>el.addEventListener(el===search?"input":"change",filter));
+ quickButtons.forEach(btn=>btn.addEventListener("click",()=>{quickButtons.forEach(b=>b.classList.toggle("active",b===btn));}));
+ applyButton?.addEventListener("click",filter);
+ search?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();filter()}});
  clearButton?.addEventListener("click",()=>{search.value="";formatFilter.value="all";minSize.value="";maxSize.value="";quickButtons.forEach(b=>b.classList.toggle("active",b.dataset.system==="all"));filter()});
+ results.textContent="Showing "+items.length.toLocaleString()+" of "+items.length.toLocaleString()+" ROM files";
  filter();
 })();
 </script>
