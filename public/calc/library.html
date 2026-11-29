@@ -111,6 +111,15 @@
     #three-background { pointer-events: none !important; }
     #list, #list .item, .game-card, .favorite-toggle, .popular-controls, .filter-btn { pointer-events: auto; }
     #emulatorjs-section[hidden] { display: none !important; }
+    .rom-directory-feature { max-width: 1560px; margin: 18px auto 20px; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid rgba(85,216,121,.38); border-radius: 18px; background: radial-gradient(ellipse at 90% 0%, rgba(85,216,121,.17), transparent 48%), linear-gradient(135deg, #17251d, #111a15 72%); box-shadow: 0 12px 32px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.035); }
+    .rom-directory-copy { min-width: 0; }
+    .rom-directory-eyebrow { display: inline-block; margin-bottom: 7px; color: #8ce9a4; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
+    .rom-directory-feature h2 { margin: 0 0 6px; color: #f3fff6; font-size: clamp(20px, 2.5vw, 26px); letter-spacing: -.035em; }
+    .rom-directory-feature p { margin: 0; color: #aebdb2; font-size: 13px; line-height: 1.55; }
+    .rom-directory-button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 0 18px; border: 1px solid rgba(150,245,174,.42); border-radius: 11px; background: linear-gradient(135deg, #32894f, #246c3c); color: #fff !important; text-decoration: none; font-size: 13px; font-weight: 800; box-shadow: 0 5px 16px rgba(0,0,0,.22); transition: transform .16s ease, filter .16s ease, box-shadow .16s ease; }
+    .rom-directory-button:hover { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+    .rom-directory-button:focus-visible { outline: 2px solid #9bf0b0; outline-offset: 3px; }
+    @media(max-width:600px) { .rom-directory-feature { align-items: stretch; flex-direction: column; padding: 18px; gap: 14px; } .rom-directory-button { width: 100%; } }
     .emulatorjs-panel { margin-top: 20px; padding: 15px; border: 1px solid var(--library-border); border-radius: 13px; background: rgba(12,18,15,.9); }
     .emulatorjs-panel h2 { margin: 0 0 7px; font-size: 18px; color: var(--library-accent); }
     .emulatorjs-panel p { margin: 0 0 12px; color: var(--library-muted); font-size: 13px; line-height: 1.5; }
@@ -377,15 +386,18 @@
       <button type="button" id="retro-button" class="filter-btn" aria-pressed="false">Retro</button>
       <button type="button" id="favorites-button" class="filter-btn" aria-pressed="false">★ Favorites</button>
     </div>
+    <section class="rom-directory-feature" id="archive-directory-section" hidden aria-label="ROM directory">
+      <div class="rom-directory-copy">
+        <span class="rom-directory-eyebrow">RETRO COLLECTION</span>
+        <h2>ROM Directory</h2>
+        <p>Browse the ROM directory, find a system or game, and open its available download links.</p>
+      </div>
+      <a class="rom-directory-button" href="directory.html">Browse ROM Directory <span aria-hidden="true">↗</span></a>
+    </section>
     <section class="emulatorjs-panel" id="emulatorjs-section" aria-label="EmulatorJS retro player" hidden>
       <h2>EmulatorJS Retro Player</h2>
       <p>Choose Game Boy Advance, NES, or SNES, then load a ROM file you own or a homebrew game. Your ROM stays in your browser session.</p>
       <iframe id="emulatorjs-frame" title="EmulatorJS retro game player" src="https://nobody495067.github.io/simple-calc/calc/emulatorjs-player.html" loading="eager" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
-    </section>
-    <section class="emulatorjs-panel archive-directory-panel" id="archive-directory-section" hidden aria-label="ROM directory">
-      <h2>ROM Directory</h2>
-      <p>Open the separate directory page to browse and download from the Internet Archive collection. Just select “Download ZIP” and the download starts instantly—no extra tab needed.</p>
-      <a class="pokemon-archive-link" style="color:#55d879!important" href="directory.html">Open ROM Directory ↗</a>
     </section>
 
     <details class="music-area" id="music-area">
