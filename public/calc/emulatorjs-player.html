@@ -297,9 +297,6 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
         const cueText=await file.text();
         const referenced=[...cueText.matchAll(/FILE\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
         if(referenced.length)throw new Error('This CUE sheet needs its matching BIN track file(s). Select the .cue and all matching .bin files together.');
-        
-      }else if(/\.bin$/i.test(file.name)){
-        
       }
       if(file.name.toLowerCase().endsWith('.zip') && !isDirectArchiveRom(file,core)){
         if(!window.JSZip)throw new Error('The ZIP extractor could not load. Refresh the page and try again.');
