@@ -15,7 +15,7 @@
     h1 { text-align: center; color: var(--library-accent); margin: 4px 0 8px; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.045em; }
     .search-container { max-width: 680px; margin: 0 auto 22px; text-align: center; }
     /* Soft animated ambient background; game content stays above it. */
-    body::before { content: ""; position: fixed; inset: -35%; z-index: 0; pointer-events: none; opacity: .42; background: radial-gradient(ellipse at 22% 30%, rgba(42,150,91,.24), transparent 38%), radial-gradient(ellipse at 78% 68%, rgba(42,110,170,.18), transparent 42%), radial-gradient(ellipse at 55% 8%, rgba(120,75,160,.14), transparent 36%); background-size: 140% 140%; animation: libraryAmbient 22s ease-in-out infinite alternate; }
+    body::before { content: ""; position: fixed; inset: -35%; z-index: 0; pointer-events: none; opacity: .42; background: radial-gradient(ellipse at 22% 30%, rgba(42,150,91,.24), transparent 38%), radial-gradient(ellipse at 78% 68%, rgba(42,110,170,.18), transparent 42%), radial-gradient(ellipse at 55% 8%, rgba(120,75,160,.14), transparent 36%); background-size: 140% 140%; animation: none; }
     body > *:not(#three-background):not(#game-container) { position: relative; z-index: 1; }
     /* The game player must stay fixed above the library, not flow after the game cards. */
     body > #game-container { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 999999 !important; }
@@ -42,7 +42,7 @@
     .recent-game { flex:0 0 auto; min-width:150px; max-width:220px; padding:10px 14px; text-align:left; background:#1b2921; border:1px solid var(--library-border); border-radius:10px; color:var(--library-text); }
     .recent-game span { display:block; color:var(--library-muted); font-size:11px; margin-top:4px; font-weight:500; }
     .small-action { background:transparent; color:var(--library-muted); border:1px solid var(--library-border); padding:6px 10px; border-radius:8px; }
-    .item { min-width: 0; transition: transform 180ms ease, filter 180ms ease; }
+    .item { min-width: 0; content-visibility: auto; contain-intrinsic-size: 250px; transition: transform 180ms ease, filter 180ms ease; }
     .item:hover, .item:focus-within { transform: translateY(-4px); position: relative; z-index: 1; filter: brightness(1.06); }
     .game-card { display: flex; flex-direction: column; width: 100%; padding: 0; overflow: hidden; text-align: left; background: linear-gradient(180deg, #1b2420, #141b17); border: 1px solid var(--library-border); border-radius: 13px; color: var(--library-text); box-shadow: var(--library-shadow); cursor: pointer; }
     .game-card:hover { background: var(--library-hover); border-color: rgba(85,216,121,.4); }
@@ -88,7 +88,7 @@
     #game-frame::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important; }
     #three-background { position:fixed; inset:0; display:block; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.92; }
     body.three-background-active { background:transparent !important; }
-    body.three-background-active::before { opacity:.48 !important; animation: libraryAmbient 9s ease-in-out infinite alternate; }
+    body.three-background-active::before { opacity:.28 !important; animation: none !important; }
     body.no-ambient-motion::before { animation: none; opacity: .18; }
     body.compact-cards ul { grid-template-columns: repeat(auto-fill,minmax(145px,1fr)); gap: 10px; }
     body.compact-cards .game-art { aspect-ratio: 1 / .72; }
@@ -374,7 +374,7 @@
     <div style="display:flex;justify-content:center;margin:0 auto 14px"><button type="button" id="install-app" class="filter-btn secondary">Install app</button></div>
     <div id="game-count" style="text-align: center; color: #888; margin-bottom: 15px; font-weight: bold;">Total Games: 0</div>
     <div class="search-container">
-      <input type="text" id="search" placeholder="Search games..." oninput="filterItems()" style="">
+      <input type="text" id="search" placeholder="Search games..." oninput="scheduleFilterItems()" style="">
     </div>
     <div class="popular-controls" role="group" aria-label="Game categories">
       <button type="button" id="all-games-button" class="filter-btn secondary active" aria-pressed="true">All Games</button>
@@ -397,7 +397,7 @@
     <section class="emulatorjs-panel" id="emulatorjs-section" aria-label="EmulatorJS retro player" hidden>
       <h2>EmulatorJS Retro Player</h2>
       <p>Choose Game Boy Advance, NES, or SNES, then load a ROM file you own or a homebrew game. Your ROM stays in your browser session.</p>
-      <iframe id="emulatorjs-frame" title="EmulatorJS retro game player" src="https://nobody495067.github.io/simple-calc/calc/emulatorjs-player.html" loading="eager" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+      <iframe id="emulatorjs-frame" title="EmulatorJS retro game player" src="about:blank" data-src="https://nobody495067.github.io/simple-calc/calc/emulatorjs-player.html" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
     </section>
 
     <details class="music-area" id="music-area">
@@ -495,6 +495,16 @@
     ]);
     function readStoredList(key) { try { const value=JSON.parse(localStorage.getItem(key)||"[]"); return Array.isArray(value)?value:[]; } catch { return []; } }
     function saveStoredList(key,value) { try { localStorage.setItem(key,JSON.stringify(value)); } catch(error) { console.warn("Could not save library preferences:",error); } }
+    let favoriteUrls = new Set(readStoredList(FAVORITES_KEY).map(entry => entry.url));
+    let searchFilterTimer = 0;
+    let currentListOrder = "original";
+    function scheduleFilterItems() {
+      clearTimeout(searchFilterTimer);
+      searchFilterTimer = setTimeout(() => {
+        searchFilterTimer = 0;
+        filterItems();
+      }, 90);
+    }
     function renderRecentGames() {
       const recent=readStoredList(RECENT_KEY).slice(0,8);
       const section=document.getElementById("recent-section");
@@ -519,6 +529,7 @@
       const exists=favorites.some(entry=>entry.url===url);
       favorites=exists?favorites.filter(entry=>entry.url!==url):[{url:url,title:title}].concat(favorites);
       saveStoredList(FAVORITES_KEY,favorites);
+      favoriteUrls = new Set(favorites.map(entry => entry.url));
       if(button){button.classList.toggle("is-favorite",!exists);button.textContent=exists?"☆ Add to favorites":"★ Favorited";}
       if(activeGameFilter==="favorites") filterItems();
     }
@@ -1059,6 +1070,7 @@
     async function openGame(url, title) {
       currentGameTitle.textContent = title;
       rememberRecentGame(url,title);
+      if (libraryThreeRenderer) stopThreeLibraryBackground();
       gameFrame.hidden = true;
       gameError.hidden = true;
       document.body.classList.add("game-open");
@@ -1119,6 +1131,9 @@
       document.documentElement.classList.remove("game-open");
       gameFrame.src = "";
       gameError.hidden = true;
+      if (document.body.classList.contains("three-background-active") && !document.hidden) {
+        startThreeLibraryBackground();
+      }
     }
 
     function applySavedLibrarySettings() {
@@ -1159,7 +1174,7 @@
         if (!document.body.classList.contains("three-background-active")) return;
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         libraryThreeRenderer = renderer;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, 1, .1, 100);
         camera.position.z = 6;
@@ -1171,7 +1186,7 @@
           texture.flipY = false;
           texture.needsUpdate = true;
         }
-        const geometry = new THREE.PlaneGeometry(12, 8, 70, 45);
+        const geometry = new THREE.PlaneGeometry(12, 8, 36, 24);
         const material = new THREE.ShaderMaterial({
           transparent: true,
           uniforms: { uTime: { value: 0 }, uTexture: { value: texture }, uHasTexture: { value: texture ? 1 : 0 } },
@@ -1180,7 +1195,7 @@
         });
         const plane = new THREE.Mesh(geometry, material);
         scene.add(plane);
-        const count = 220;
+        const count = 90;
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
           positions[i*3] = (Math.random()-.5)*12;
@@ -1201,12 +1216,20 @@
         resize();
         libraryThreeResizeObserver = new ResizeObserver(resize);
         libraryThreeResizeObserver.observe(document.documentElement);
+        let lastRenderTime = 0;
         function animate(time) {
-          if (!document.body.classList.contains("three-background-active")) return;
-          material.uniforms.uTime.value = time * .001;
-          plane.rotation.z = Math.sin(time * .00012) * .025;
-          points.rotation.z = time * .000025;
-          renderer.render(scene, camera);
+          if (!document.body.classList.contains("three-background-active") ||
+              document.hidden || document.body.classList.contains("game-open")) {
+            libraryThreeFrame = 0;
+            return;
+          }
+          if (time - lastRenderTime >= 33) {
+            material.uniforms.uTime.value = time * .001;
+            plane.rotation.z = Math.sin(time * .00012) * .025;
+            points.rotation.z = time * .000025;
+            renderer.render(scene, camera);
+            lastRenderTime = time;
+          }
           libraryThreeFrame = requestAnimationFrame(animate);
         }
         libraryThreeFrame = requestAnimationFrame(animate);
@@ -1218,6 +1241,15 @@
         document.body.classList.add("three-background-active");
       }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopThreeLibraryBackground();
+      } else if (document.body.classList.contains("three-background-active") &&
+                 !document.body.classList.contains("game-open")) {
+        startThreeLibraryBackground();
+      }
+    });
 
     document.addEventListener("keydown", event => {
       if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
@@ -1250,7 +1282,7 @@
         try {
           // Use the browser's normal HTTP cache. Forcing no-cache on every
           // library visit needlessly revalidates the same static JSON files.
-          const response = await fetch(url, { cache: "no-store" });
+          const response = await fetch(url, { cache: "default" });
           if (!response.ok) {
             const error = new Error(`HTTP ${response.status} ${response.statusText}`);
             // A 429 means the host is already throttling us; retrying would add load.
@@ -1277,6 +1309,7 @@
 
     async function loadGames() {
       try {
+        favoriteUrls = new Set(readStoredList(FAVORITES_KEY).map(entry => entry.url));
         // about:blank receives this value from the calculator; direct visits use
         // the actual page URL, not the remote <base> used by existing games.
         const manifestBase = document.querySelector('meta[name="library-manifest-base"]')?.content
@@ -1396,7 +1429,7 @@
           const favoriteButton=document.createElement("button");
           favoriteButton.type="button";
           favoriteButton.className="favorite-toggle";
-          const isFavorite=readStoredList(FAVORITES_KEY).some(entry=>entry.url===filename);
+          const isFavorite=favoriteUrls.has(filename);
           favoriteButton.classList.toggle("is-favorite",isFavorite);
           favoriteButton.textContent=isFavorite?"★ Favorited":"☆ Add to favorites";
           favoriteButton.addEventListener("click",()=>toggleFavorite(filename,title,favoriteButton));
@@ -1438,6 +1471,16 @@
       const isRetroView = filter === "retro";
       document.getElementById("emulatorjs-section").hidden = !isRetroView;
       document.getElementById("archive-directory-section").hidden = !isRetroView;
+      const emulatorFrame = document.getElementById("emulatorjs-frame");
+      if (isRetroView && emulatorFrame && emulatorFrame.dataset.loaded !== "true") {
+        const emulatorUrl = emulatorFrame.dataset.src;
+        if (emulatorUrl) {
+          emulatorFrame.src = emulatorUrl;
+          emulatorFrame.dataset.loaded = "true";
+        }
+      }
+      clearTimeout(searchFilterTimer);
+      searchFilterTimer = 0;
       // Retro is a dedicated emulator view; game cards remain in their normal categories.
       document.getElementById("music-area").hidden = isRetroView;
       document.getElementById("youtube-area").hidden = isRetroView;
@@ -1485,7 +1528,7 @@
       for (const item of items) {
         const name = item.dataset.name;
         const matchesQuery = !query || name.includes(query);
-        const favoriteMatch = activeGameFilter === "favorites" && readStoredList(FAVORITES_KEY).some(entry=>entry.url===item.dataset.filename);
+        const favoriteMatch = activeGameFilter === "favorites" && favoriteUrls.has(item.dataset.filename);
         const retroMatch = activeGameFilter === "retro" && retroGameKeys.has(normalizeGameName(item.dataset.title));
         const matchesCategory = activeGameFilter === "all" || favoriteMatch || retroMatch || (
           item.dataset[activeGameFilter] === "true" &&
@@ -1494,18 +1537,22 @@
         item.style.display = matchesQuery && matchesCategory ? "" : "none";
       }
 
-      items.sort((left, right) => {
-        if (!categoryRanks) return Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
-        const rankKey = `${activeGameFilter}Rank`;
-        const leftMatches = categoryTitleWinners.get(normalizeGameName(left.dataset.title)) === left;
-        const rightMatches = categoryTitleWinners.get(normalizeGameName(right.dataset.title)) === right;
-        if (leftMatches !== rightMatches) return leftMatches ? -1 : 1;
-        const rankDiff = Number(left.dataset[rankKey]) - Number(right.dataset[rankKey]);
-        return rankDiff || Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
-      });
-      const fragment = document.createDocumentFragment();
-      items.forEach((item) => fragment.append(item));
-      list.append(fragment);
+      const desiredOrder = categoryRanks ? activeGameFilter : "original";
+      if (desiredOrder !== currentListOrder) {
+        items.sort((left, right) => {
+          if (!categoryRanks) return Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
+          const rankKey = activeGameFilter + "Rank";
+          const leftMatches = categoryTitleWinners.get(normalizeGameName(left.dataset.title)) === left;
+          const rightMatches = categoryTitleWinners.get(normalizeGameName(right.dataset.title)) === right;
+          if (leftMatches !== rightMatches) return leftMatches ? -1 : 1;
+          const rankDiff = Number(left.dataset[rankKey]) - Number(right.dataset[rankKey]);
+          return rankDiff || Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
+        });
+        const fragment = document.createDocumentFragment();
+        items.forEach((item) => fragment.append(item));
+        list.append(fragment);
+        currentListOrder = desiredOrder;
+      }
     }
 
     allGamesButton.addEventListener("click", () => setGameFilter("all"));
