@@ -94,6 +94,11 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
   let currentRomUrl=null;
   let archiveEntries=[];
   let archiveEntriesByCore={};
+  let loadedArchive=null;
+  let loadedArchiveFile=null;
+  let pendingArchiveFile=null;
+  let archiveLoadPromise=null;
+  let archiveGeneration=0;
   const DATA_PATH='https://cdn.emulatorjs.org/stable/data/';
   const extensions={
     gba:['.gba'],nes:['.nes','.fds','.unf','.unif'],snes:['.sfc','.smc','.fig'],
@@ -136,6 +141,50 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
   function isDirectArchiveRom(file,core){
     return file.name.toLowerCase().endsWith('.zip') && ['arcade','mame2003','dos'].includes(core);
   }
+  function resetArchiveCache(){
+    archiveGeneration++;
+    loadedArchive=null;
+    loadedArchiveFile=null;
+    pendingArchiveFile=null;
+    archiveLoadPromise=null;
+  }
+
+  async function getArchive(file){
+    if(loadedArchive && loadedArchiveFile===file)return loadedArchive;
+    if(archiveLoadPromise && pendingArchiveFile===file)return archiveLoadPromise;
+    if(!window.JSZip)throw new Error('The ZIP extractor could not load. Check your connection and try again.');
+
+    const generation=archiveGeneration;
+    pendingArchiveFile=file;
+    archiveLoadPromise=JSZip.loadAsync(file).then(zip=>{
+      if(generation===archiveGeneration){
+        loadedArchive=zip;
+        loadedArchiveFile=file;
+        pendingArchiveFile=null;
+        archiveLoadPromise=null;
+      }
+      return zip;
+    }).catch(error=>{
+      if(generation===archiveGeneration){
+        pendingArchiveFile=null;
+        archiveLoadPromise=null;
+      }
+      throw error;
+    });
+    return archiveLoadPromise;
+  }
+
+  function explainZipError(error){
+    const message=error?.message||String(error);
+    if(/uncompressed data size mismatch|crc32 mismatch|corrupted zip|unexpected signature/i.test(message)){
+      return 'This ZIP appears incomplete or damaged: its compressed data does not match the size recorded in the archive. Try selecting the extracted .nds file instead, or use a complete, valid ZIP.';
+    }
+    if(/multi.?volume|multi.?part|encrypted|password/i.test(message)){
+      return 'This ZIP uses a feature this browser ZIP reader does not support, such as a password or split archive. Select the extracted .nds file instead.';
+    }
+    return 'Could not read this ZIP: '+message;
+  }
+
   function refreshArchiveChoices(){
     const matches=matchingEntries(coreSelect.value);
     entrySelect.replaceChildren();
@@ -152,6 +201,7 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
   }
 
   romInput.addEventListener('change',async()=>{
+    resetArchiveCache();
     archiveEntries=[];
     archiveEntriesByCore={};
     entryWrap.hidden=true;
@@ -175,7 +225,8 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
     status.textContent='Scanning ZIP file list once…';
     try{
       if(!window.JSZip)throw new Error('The ZIP extractor could not load. Check your connection and try again.');
-      const zip=await JSZip.loadAsync(file);
+      const zip=await getArchive(file);
+      if(romInput.files?.[0]!==file)return;
       archiveEntries=Object.values(zip.files).filter(entry=>!entry.dir && /\.[a-z0-9]+$/i.test(entry.name));
       indexArchiveEntries(archiveEntries);
       const detectedCores=Object.keys(archiveEntriesByCore).filter(core=>archiveEntriesByCore[core].length);
@@ -185,7 +236,9 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
       status.textContent=compatible
         ? 'Auto-detected '+detectedCores.map(core=>coreSelect.querySelector('option[value="'+core+'"]')?.textContent||core).join(', ')+'. Found '+archiveEntries.length+' file(s) in this ZIP.'
         : 'No supported ROM file was found in this ZIP for the available systems.';
-    }catch(error){status.textContent='Could not read this ZIP: '+error.message;}
+    }catch(error){
+      if(romInput.files?.[0]===file)status.textContent=explainZipError(error);
+    }
   });
 
   coreSelect.addEventListener('change',refreshArchiveChoices);
@@ -225,12 +278,12 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
     status.textContent='Preparing game…';
     try{
       let romBlob=file;
-      let passFileDirectly=false;
+      let gameFileName=file.name;
       if(selectedDiscFiles){
         const cueFiles=files.filter(item=>/\.cue$/i.test(item.name));
         if(cueFiles.length){
           const cueText=await cueFiles[0].text();
-          const referenced=[...cueText.matchAll(/FILE\\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
+          const referenced=[...cueText.matchAll(/FILE\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
           const available=new Set(files.map(item=>item.name.toLowerCase()));
           const missing=referenced.filter(name=>!available.has(name));
           if(missing.length)throw new Error('The CUE sheet references BIN file(s) you did not select: '+missing.join(', ')+'. Select the .cue and all matching .bin files together.');
@@ -239,18 +292,20 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
         for(const item of files)bundle.file(item.name,item);
         const zipped=await bundle.generateAsync({type:'blob',compression:'STORE'});
         romBlob=new File([zipped],(cueFiles[0]?.name||file.name.replace(/\.bin$/i,''))+'.zip',{type:'application/zip'});
-        passFileDirectly=true;
+        
       }else if(/\.cue$/i.test(file.name)){
         const cueText=await file.text();
-        const referenced=[...cueText.matchAll(/FILE\\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
+        const referenced=[...cueText.matchAll(/FILE\s+["\']([^"\']+)["\']/gi)].map(match=>match[1].split(/[\\/]/).pop().toLowerCase());
         if(referenced.length)throw new Error('This CUE sheet needs its matching BIN track file(s). Select the .cue and all matching .bin files together.');
-        passFileDirectly=true;
+        
       }else if(/\.bin$/i.test(file.name)){
-        passFileDirectly=true;
+        
       }
       if(file.name.toLowerCase().endsWith('.zip') && !isDirectArchiveRom(file,core)){
         if(!window.JSZip)throw new Error('The ZIP extractor could not load. Refresh the page and try again.');
-        const zip=await JSZip.loadAsync(file);
+        const zip=await getArchive(file);
+        archiveEntries=Object.values(zip.files).filter(entry=>!entry.dir && /\.[a-z0-9]+$/i.test(entry.name));
+        indexArchiveEntries(archiveEntries);
         const matches=matchingEntries(core);
         const selectedName=entrySelect.value || (matches[0]&&matches[0].name);
         const selected=matches.find(entry=>entry.name===selectedName);
@@ -258,9 +313,12 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
         const hasCueAndBin=archiveEntries.some(entry=>/\.cue$/i.test(entry.name)) && archiveEntries.some(entry=>/\.bin$/i.test(entry.name));
         if(hasCueAndBin && /\.cue$/i.test(selected.name)){
           romBlob=file;
-          passFileDirectly=true;
+          
         }else{
-          romBlob=await selected.async('blob');
+          romBlob=await selected.async('blob',metadata=>{
+            status.textContent='Extracting '+(selected.name.split('/').pop()||selected.name)+'… '+Math.round(metadata.percent||0)+'%';
+          });
+          gameFileName=selected.name.split('/').pop()||file.name;
           status.textContent='ZIP extracted. Loading EmulatorJS…';
         }
       }else{
@@ -271,12 +329,13 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
       }
 
       if(currentRomUrl)URL.revokeObjectURL(currentRomUrl);
-      currentRomUrl=null;
-      if(!passFileDirectly)currentRomUrl=URL.createObjectURL(romBlob);
+      currentRomUrl=URL.createObjectURL(romBlob);
       window.EJS_player='#game';
       window.EJS_core=core;
-      window.EJS_gameUrl=passFileDirectly?romBlob:currentRomUrl;
-      window.EJS_gameName=(selectedDiscFiles?(files.find(item=>/\.cue$/i.test(item.name))?.name||file.name):file.name).replace(/\.[^.]+$/, '');
+      // EmulatorJS expects EJS_gameUrl to be a URL string, not a Blob object.
+      window.EJS_gameUrl=currentRomUrl;
+      if(selectedDiscFiles)gameFileName=files.find(item=>/\.cue$/i.test(item.name))?.name||file.name;
+      window.EJS_gameName=gameFileName.replace(/\.[^.]+$/, '');
       // Keep saves and save states isolated for each selected ROM.
       let gameId=2166136261;
       for(const char of (core+':'+file.name).toLowerCase()){
@@ -306,7 +365,12 @@ button{background:#267a42;border-color:#3b9c5b;font-weight:800;cursor:pointer}bu
       runtime.onload=()=>{status.textContent='EmulatorJS loaded. If the game does not start, verify that the selected file is a valid ROM for this console.';};
       runtime.onerror=()=>{status.textContent='EmulatorJS failed to initialize. Check your connection and ROM file.';};
       document.head.append(runtime);
-    }catch(error){status.textContent=error.message;}
+    }catch(error){
+      const message=error?.message||String(error);
+      status.textContent=/uncompressed data size mismatch|crc32 mismatch|corrupted zip|unexpected signature|multi.?volume|encrypted/i.test(message)
+        ? explainZipError(error)
+        : message;
+    }
     finally{startButton.disabled=false;}
   }
   startButton.addEventListener('click',launch);
