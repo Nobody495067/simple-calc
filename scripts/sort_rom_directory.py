@@ -70,6 +70,21 @@ def github_rom_cards() -> list[str]:
             f'  <a class="archive-link" href="{href}">{label}</a>\n'
             '</article>'
         )
+    # Catalog-only entries for commercial game dumps supplied by the visitor.
+    # Do not copy the ROM binaries into the public repository: visitors select
+    # their own legally obtained .nds files in the local EmulatorJS player.
+    local_play_entries = [
+        ("Pokémon White Version (USA, Europe) (NDSi Enhanced)", "emulatorjs-player.html"),
+        ("Pokémon Black Version 2 (USA, Europe) (NDSi Enhanced)", "emulatorjs-player.html"),
+    ]
+    for title, player_path in local_play_entries:
+        cards.append(
+            '<article class="rom-item rom-local-entry">\\n'
+            f'  <h3>{escape(title)}</h3>\\n'
+            f'  <a class="archive-link" href="{escape(player_path, quote=True)}">Open Nintendo DS Emulator</a>\\n'
+            '  <p class="note">Select your own .nds file in the emulator. The ROM is not hosted in this directory.</p>\\n'
+            '</article>'
+        )
     return cards
 
 
