@@ -86,7 +86,7 @@
     #game-frame-clip:fullscreen { width:100vw; height:100vh; background:#000; }
     #game-frame-clip:fullscreen #game-frame { width:calc(100% + 20px); height:100%; }
     #game-frame::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important; }
-    #three-background { position:fixed; inset:0; display:block; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.92; }
+    #three-background { position:fixed; inset:0; display:none; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.92; }
     body.three-background-active { background:transparent !important; }
     body.three-background-active::before { opacity:.28 !important; animation: none !important; }
     body.no-ambient-motion::before { animation: none; opacity: .18; }
@@ -171,11 +171,11 @@
         radial-gradient(ellipse at 18% 64%, rgba(32,126,175,.16), transparent 38%);
     }
     #library-view { max-width: 1720px; margin: 0 auto; }
-    .top-actions {
-      position: absolute !important;
-      top: -62px !important;
-      left: calc(-1 * clamp(12px, 2.2vw, 34px)) !important;
-      right: calc(-1 * clamp(12px, 2.2vw, 34px)) !important;
+     .top-actions {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
       min-height: 58px;
       padding: 7px clamp(12px, 2.2vw, 34px);
       justify-content: flex-end;
@@ -271,8 +271,8 @@
       #list { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
     }
     @media (max-width: 700px) {
-      body { padding: 70px 12px 28px !important; }
-      .top-actions { top: -58px !important; min-height: 52px; }
+      body { padding: 76px 12px 28px !important; }
+      .top-actions { top: 0 !important; min-height: 58px; }
       .rom-announcement { max-width: calc(100vw - 80px); }
       h1 { font-size: clamp(38px, 11vw, 58px); }
       #list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px 9px; }
@@ -1138,7 +1138,7 @@
 
     function applySavedLibrarySettings() {
       try {
-        const settings = JSON.parse(localStorage.getItem("librarySettings") || '{"background":"animated"}');
+        const settings = JSON.parse(localStorage.getItem("librarySettings") || '{"background":"midnight"}');
         const backgrounds = {
           animated: "transparent",
           default: "radial-gradient(ellipse at 50% -18%, rgba(48,112,70,.22), transparent 52%), #0d1210",
@@ -1146,8 +1146,8 @@
           purple: "radial-gradient(ellipse at 50% -18%, rgba(126,75,160,.25), transparent 52%), #120d18",
           light: "radial-gradient(ellipse at 50% -18%, rgba(85,216,121,.12), transparent 52%), #edf2ee"
         };
-        const selectedBackground = settings.background || "animated";
-        document.body.style.background = backgrounds[selectedBackground] || backgrounds.animated;
+        const selectedBackground = settings.background || "midnight";
+        document.body.style.background = backgrounds[selectedBackground] || backgrounds.midnight;
         const accents = { green:"#55d879", blue:"#60a5fa", purple:"#c084fc", orange:"#fb923c" };
         document.documentElement.style.setProperty("--library-accent", accents[settings.accent] || accents.green);
         document.body.classList.toggle("three-background-active", selectedBackground === "animated");
@@ -1160,21 +1160,22 @@
       }
     }
 
-    let libraryThreeRenderer = null, libraryThreeFrame = 0, libraryThreeResizeObserver = null;
+    let libraryThreeRenderer = null, libraryThreeFrame = 0, libraryThreeResizeObserver = null, libraryThreeStartToken = 0;
     function openLibraryImageDB() { return new Promise((resolve,reject)=>{ const req=indexedDB.open("library-visual-settings",1); req.onupgradeneeded=()=>req.result.createObjectStore("assets"); req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error); }); }
     async function getLibraryImage() { const db=await openLibraryImageDB(); return new Promise((resolve,reject)=>{const req=db.transaction("assets","readonly").objectStore("assets").get("background-image");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)}); }
-    function stopThreeLibraryBackground() { if(libraryThreeFrame)cancelAnimationFrame(libraryThreeFrame);libraryThreeFrame=0;if(libraryThreeResizeObserver){libraryThreeResizeObserver.disconnect();libraryThreeResizeObserver=null;}if(libraryThreeRenderer){libraryThreeRenderer.dispose();libraryThreeRenderer=null;} }
+    function stopThreeLibraryBackground() { libraryThreeStartToken++; if(libraryThreeFrame)cancelAnimationFrame(libraryThreeFrame);libraryThreeFrame=0;if(libraryThreeResizeObserver){libraryThreeResizeObserver.disconnect();libraryThreeResizeObserver=null;}if(libraryThreeRenderer){libraryThreeRenderer.dispose();libraryThreeRenderer=null;} }
     async function startThreeLibraryBackground() {
       stopThreeLibraryBackground();
+      const startToken = libraryThreeStartToken;
       const canvas = document.getElementById("three-background");
       if (canvas) canvas.style.display = "block";
       try {
         const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
         const imageData = await getLibraryImage();
-        if (!document.body.classList.contains("three-background-active")) return;
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        if (startToken !== libraryThreeStartToken || !document.body.classList.contains("three-background-active") || document.hidden) return;
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
         libraryThreeRenderer = renderer;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
+        renderer.setPixelRatio(1);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, 1, .1, 100);
         camera.position.z = 6;
@@ -1402,8 +1403,8 @@
             // Only the first row should request artwork immediately. The other
             // 960+ covers load as the visitor scrolls, avoiding a burst of
             // hundreds of requests to GitHub Pages.
-            image.loading = originalIndex < 8 ? "eager" : "lazy";
-            image.fetchPriority = originalIndex < 8 ? "high" : "low";
+            image.loading = originalIndex < 6 ? "eager" : "lazy";
+            image.fetchPriority = originalIndex < 6 ? "high" : "low";
             image.decoding = "async";
             image.onload = () => {
               fallback.hidden = true;
@@ -1619,6 +1620,14 @@
     let extraPrefs = {}; try { extraPrefs = JSON.parse(localStorage.getItem("librarySettings") || "{}"); } catch {}
     if (extraPrefs.ambient === false || extraPrefs.reduced === true) document.body.classList.add("no-ambient-motion");
     if (extraPrefs.compact) document.body.classList.add("compact-cards");
+    try {
+      const saved = JSON.parse(localStorage.getItem("librarySettings") || "{}");
+      if (!saved.midnightDefaultApplied) {
+        if (!saved.background || saved.background === "animated") saved.background = "midnight";
+        saved.midnightDefaultApplied = true;
+        localStorage.setItem("librarySettings", JSON.stringify(saved));
+      }
+    } catch {}
     applySavedLibrarySettings();
     renderRecentGames();
     setGameFilter("all");
