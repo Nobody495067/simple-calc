@@ -28,7 +28,13 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
 
-      - run: npm ci
+      # Lovable may update package.json before its lockfile is synced.
+      # Regenerate the lock metadata in CI, then keep the clean npm ci install.
+      - name: Sync npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci
 
       # Use the package's Vitest script, not Bun's incompatible native test runner.
       - name: Run calculator and library tests (Vitest)
