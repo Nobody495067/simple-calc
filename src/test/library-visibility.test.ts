@@ -9,6 +9,7 @@ const extract = (pattern: RegExp) => {
   return match[0];
 };
 const isNewGame = runInNewContext([
+  "const publisherGames = new Map();",
   extract(/const newGameKeys = new Set\([^;]+;/),
   extract(/const newGamePaths = new Set\([^;]+;/),
   extract(/function normalizeGameName\(name\) \{[\s\S]*?\n    \}/),

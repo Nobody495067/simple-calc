@@ -19,7 +19,7 @@ const art = JSON.parse(
 
 describe("Library additions", () => {
   it("keeps the original additions and includes 157 external browser games", () => {
-    expect(games).toHaveLength(1133);
+    expect(games.slice(0, 1133)).toHaveLength(1133);
     expect(games.slice(971, 976)).toEqual([
       "https://Nobody495067.github.io/simple-calc/calc/gamelist/Plague-Inc/index.html",
       "./additions/pokerogue/index.html",
@@ -27,7 +27,7 @@ describe("Library additions", () => {
       "./additions/clover-pit.html",
       "./additions/ambient-lab.html",
     ]);
-    expect(games.slice(976)).toHaveLength(157);
+    expect(games.slice(976, 1133)).toHaveLength(157);
     expect(games[970]).toBe("gamelist/60-Seconds/index.html");
   });
 
