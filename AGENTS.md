@@ -37,3 +37,4 @@ use the editor.
 - Store new artwork as asset pointers with absolute Lovable serving URLs in the art manifest; GitHub Pages has no Lovable asset-serving endpoint.
 - Identify added games in the New Games filter by manifest path, with accent-insensitive title aliases; changing a display name must not hide the game.
 - Parse music and video links against explicit service host allowlists before assigning embedded player URLs; arbitrary pasted URLs must not become iframe sources.
+- Keep publisher game titles and categories in `public/calc/action-games.json`, keyed by the manifest embed URL; opaque publisher IDs must not become display names or break category filters.
