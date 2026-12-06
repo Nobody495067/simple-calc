@@ -473,7 +473,7 @@
     let gameImageManifest = {};
     let gameArtworkByTitle = new Map();
     let publisherGames = new Map();
-    const libraryDirectory = document.querySelector('meta[name="library-manifest-base"]')?.content
+    const libraryDirectory = Array.from(document.querySelectorAll('meta[name="library-manifest-base"]')).at(-1)?.content
       || new URL("./", window.location.href).href;
     const gameTitleOverrides = new Map([
       ["https://rgc.zone/ports/ac-webport-main/index.html", "Animal Crossing"],
@@ -1319,7 +1319,7 @@
         favoriteUrls = new Set(readStoredList(FAVORITES_KEY).map(entry => entry.url));
         // about:blank receives this value from the calculator; direct visits use
         // the actual page URL, not the remote <base> used by existing games.
-        const manifestBase = document.querySelector('meta[name="library-manifest-base"]')?.content
+        const manifestBase = Array.from(document.querySelectorAll('meta[name="library-manifest-base"]')).at(-1)?.content
           || new URL("./", window.location.href).href;
         const manifestUrl = new URL("games-manifest.json", manifestBase).href;
         const artManifestUrl = new URL("game-art-manifest.json", manifestBase).href;
