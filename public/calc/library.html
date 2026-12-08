@@ -1007,7 +1007,7 @@
 
     function getGameCategoryRank(title, filename, category) {
       const publisherGame = publisherGames.get(filename);
-      if (publisherGame && (category === "action" || (category === "shooting" && publisherGame.category === "Shooting"))) {
+      if (publisherGame && ((category === "action" && ["Action", "Shooting"].includes(publisherGame.category)) || (category === "shooting" && publisherGame.category === "Shooting"))) {
         return gameCategoryGroups[category].length + publisherGame.rank;
       }
       const ranks = gameCategoryRanks[category];
@@ -1326,10 +1326,11 @@
 
         // Artwork is optional: a temporary art-manifest failure must never hide
         // the actual game list.
-        const [filenames, imageManifest, actionGames] = await Promise.all([
+        const [filenames, imageManifest, actionGames, incrementalGames] = await Promise.all([
           fetchJsonWithRetry(manifestUrl),
           fetchJsonWithRetry(artManifestUrl).catch(() => ({})),
-          fetchJsonWithRetry(new URL("action-games.json", manifestBase).href).catch(() => [])
+          fetchJsonWithRetry(new URL("action-games.json", manifestBase).href).catch(() => []),
+          fetchJsonWithRetry(new URL("incremental-games.json", manifestBase).href).catch(() => [])
         ]);
         if (!Array.isArray(filenames)) {
           throw new Error("games-manifest.json did not contain a JSON array.");
@@ -1337,7 +1338,10 @@
         gameImageManifest = imageManifest && typeof imageManifest === "object"
           ? imageManifest
           : {};
-        publisherGames = new Map((Array.isArray(actionGames) ? actionGames : [])
+        publisherGames = new Map([
+          ...(Array.isArray(actionGames) ? actionGames : []),
+          ...(Array.isArray(incrementalGames) ? incrementalGames : [])
+        ]
           .filter((game) => game && typeof game.url === "string" && typeof game.title === "string")
           .map((game, rank) => [game.url, { ...game, rank }]));
         // Reuse an already-present cover when a second library entry has the same game title.
