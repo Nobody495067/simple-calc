@@ -38,3 +38,5 @@ use the editor.
 - Identify added games in the New Games filter by manifest path, with accent-insensitive title aliases; changing a display name must not hide the game.
 - Parse music and video links against explicit service host allowlists before assigning embedded player URLs; arbitrary pasted URLs must not become iframe sources.
 - Keep publisher game titles and categories in `public/calc/action-games.json`, keyed by the manifest embed URL; opaque publisher IDs must not become display names or break category filters.
+- Keep official itch.io incremental embeds and titles in `public/calc/incremental-games.json`, merged into the library metadata map; use itch.io's embed-upload wrapper unchanged to preserve publisher attribution and origin checks.
+- Mirror the root game manifest at `public/calc/games-manifest.json` when appending games so the preview and GitHub Pages serve the same library entries.
