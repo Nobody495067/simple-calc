@@ -48,7 +48,7 @@ describe("Official incremental game additions", () => {
 
   it("preserves all 1133 existing game entries and PokéRogue", () => {
     const digest = createHash("sha256").update(JSON.stringify(games.slice(0, 1133))).digest("hex");
-    expect(digest).toBe("ORIGINAL_DIGEST");
+    expect(digest).toBe("49bd43df58b2366cd02c6e2f5f476a4e9922df17289008fb99c18d9e99c01262");
     expect(games[972]).toBe("./additions/pokerogue/index.html");
     expect(artwork["./additions/pokerogue/index.html"]).toBe("https://pokerogue.net/logo512.png");
   });
