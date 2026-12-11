@@ -519,6 +519,24 @@ body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px
 }
 @media(min-width:1500px){#list{grid-template-columns:repeat(auto-fill,minmax(166px,1fr))}}
 
+
+/* Category quick filters live in the Filters dropdown instead of taking a full row. */
+.games-toolbar{position:relative;z-index:12}
+.catalog-actions{position:relative}
+.toolbar-filter{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.filter-button-icon{font-size:14px;line-height:1}
+.filter-caret{margin-left:2px;color:#c4b5fd;transition:transform .15s ease}
+#filters-toggle[aria-expanded="true"] .filter-caret{transform:rotate(180deg)}
+#filter-extra{position:absolute;z-index:30;top:calc(100% + 9px);right:0;width:min(440px,calc(100vw - 28px));max-height:min(65vh,440px);overflow:auto;padding:14px;border:1px solid #34345f;border-radius:12px;background:#101128;box-shadow:0 18px 45px rgba(0,0,0,.48)}
+#filter-extra[hidden]{display:none!important}
+.filter-extra-heading{margin:0 0 10px;color:#f5f4ff;font-size:12px;font-weight:800}
+#filter-extra .recent-only-option{display:flex;align-items:center;gap:7px;margin:0 0 11px;padding:8px 9px;border:1px solid #29294e;border-radius:8px;background:#151630;color:#c9c9df;font-size:10px}
+#filter-extra .recent-only-option input{accent-color:#7c3aed}
+#filter-extra .popular-controls{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;overflow:visible}
+#filter-extra .filter-btn{padding:8px 11px;border:1px solid #29294e;border-radius:8px;background:#151630!important;color:#b9b9d0!important;font-size:10px}
+#filter-extra .filter-btn.active,#filter-extra .filter-btn:hover{background:#6d28d9!important;border-color:#8b5cf6!important;color:#fff!important}
+@media(max-width:700px){#filter-extra{right:0;width:min(360px,calc(100vw - 20px))}.catalog-actions{position:relative}}
+
   </style>
 
 <script id="fullscreen-script">
@@ -664,8 +682,11 @@ body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px
     </details>
 
     </sect
-    <div class="games-toolbar"><div class="games-heading"><h2>All Games</h2><div id="game-count">0 Games</div></div><div class="catalog-actions"><div class="view-toggle"><button id="grid-view-button" type="button" class="view-button active">▦</button><button id="list-view-button" type="button" class="view-button">☷</button></div><label class="sort-control">Sort by <select id="sort-games"><option value="default">Default</option><option value="title">A–Z</option><option value="recent">Recently Added</option><option value="popular">Popular</option></select></label><button id="filters-toggle" class="toolbar-filter" type="button">Filters</button></div></div>
-    <div class="filter-extra" id="filter-extra" hidden><label><input id="recent-only" type="checkbox"> Recently added only</label></div>
+    <div class="games-toolbar"><div class="games-heading"><h2>All Games</h2><div id="game-count">0 Games</div></div><div class="catalog-actions"><div class="view-toggle"><button id="grid-view-button" type="button" class="view-button active">▦</button><button id="list-view-button" type="button" class="view-button">☷</button></div><label class="sort-control">Sort by <select id="sort-games"><option value="default">Default</option><option value="title">A–Z</option><option value="recent">Recently Added</option><option value="popular">Popular</option></select></label><button id="filters-toggle" class="toolbar-filter" type="button" aria-expanded="false" aria-controls="filter-extra"><span class="filter-button-icon" aria-hidden="true">☷</span> Filters <span class="filter-caret" aria-hidden="true">⌄</span></button></div></div>
+    <div class="filter-extra" id="filter-extra" hidden>
+      <div class="filter-extra-heading">Quick filters</div>
+      <label class="recent-only-option"><input id="recent-only" type="checkbox"> Recently added only</label>
+      </div>
     <div class="popular-controls" role="group" aria-label="Game categories">
       <button type="button" id="all-games-button" class="filter-btn secondary active" aria-pressed="true">All Games</button>
       <button type="button" id="recent-button" class="filter-btn" aria-pressed="false">Recently Added</button>
@@ -1878,7 +1899,9 @@ ion>
     favoritesButton.addEventListener("click", () => setGameFilter("favorites"));
     document.getElementById("clear-recent").addEventListener("click",()=>{saveStoredList(RECENT_KEY,[]);renderRecentGames();});
     document.getElementById("sort-games").addEventListener("change",event=>{currentSort=event.target.value;currentListOrder="";filterItems();});
-    document.getElementById("filters-toggle").addEventListener("click",()=>{const panel=document.getElementById("filter-extra");panel.hidden=!panel.hidden;});
+    document.getElementById("filters-toggle").addEventListener("click",()=>{const panel=document.getElementById("filter-extra");const button=document.getElementById("filters-toggle");panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
+    document.addEventListener("click",event=>{const panel=document.getElementById("filter-extra");const button=document.getElementById("filters-toggle");if(!panel.hidden&&!panel.contains(event.target)&&!button.contains(event.target)){panel.hidden=true;button.setAttribute("aria-expanded","false");}});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"){const panel=document.getElementById("filter-extra");const button=document.getElementById("filters-toggle");panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();}});
     document.getElementById("grid-view-button").addEventListener("click",()=>setCatalogView("grid"));
     document.getElementById("list-view-button").addEventListener("click",()=>setCatalogView("list"));
     function setCatalogView(view){document.body.classList.toggle("list-view",view==="list");for(const pair of [["grid-view-button",view==="grid"],["list-view-button",view==="list"]]){const b=document.getElementById(pair[0]);b.classList.toggle("active",pair[1]);b.setAttribute("aria-pressed",String(pair[1]));}}
