@@ -1853,12 +1853,16 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
       if (pendingArtworkLookups.has(normalized)) return pendingArtworkLookups.get(normalized);
 
       const lookup = (async () => {
-        const isMinecraftVersion = /^(?:(?:alpha|beta|indev|infdev)\s*)?1?\.?\d+(?:\.\d+)?(?:\s|$)/i.test(cleanTitle)
-          || /^(?:alpha|beta|indev)$/i.test(cleanTitle);
+        const versionMatch = cleanTitle.match(/(\d+(?:\.\d+){1,2})/);
+        const eraMatch = cleanTitle.match(/\b(alpha|beta|indev|infdev)\b/i);
+        const isMinecraftVersion = Boolean(versionMatch || eraMatch || /^(?:indev|infdev)$/i.test(cleanTitle));
         const api = isMinecraftVersion ? "https://minecraft.wiki/api.php" : "https://commons.wikimedia.org/w/api.php";
+        const searchTitle = isMinecraftVersion
+          ? cleanTitle.replace(/[_-]+/g, " ") + " Minecraft"
+          : cleanTitle;
         const params = new URLSearchParams({
-          action: "query", generator: "search", gsrsearch: cleanTitle,
-          gsrnamespace: "6", gsrlimit: "8", prop: "imageinfo",
+          action: "query", generator: "search", gsrsearch: searchTitle,
+          gsrnamespace: "6", gsrlimit: "10", prop: "imageinfo",
           iiprop: "url", iiurlwidth: "640", format: "json", origin: "*"
         });
         try {
@@ -1871,7 +1875,14 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
             const fileKey = normalizeGameName(fileName);
             const info = page.imageinfo?.[0];
             const url = info?.thumburl || info?.url;
-            const exact = fileKey === normalized || (normalized.length >= 5 && fileKey.includes(normalized));
+            let exact = fileKey === normalized || (normalized.length >= 5 && fileKey.includes(normalized));
+            if (isMinecraftVersion) {
+              const versionKey = versionMatch ? normalizeGameName(versionMatch[1]) : "";
+              const eraKey = eraMatch ? eraMatch[1].toLowerCase() : "";
+              exact = (versionKey ? fileKey.includes(versionKey) : fileKey.includes("indev") || fileKey.includes("infdev"))
+                && (!eraKey || fileKey.includes(eraKey))
+                && (Boolean(eraKey) || fileKey.includes("javaedition") || fileKey.includes("minecraft"));
+            }
             return exact && url && /^https:\/\//i.test(url) ? url : null;
           }).find(Boolean) || null;
           try { localStorage.setItem(cacheKey, match || "__none__"); } catch {}
