@@ -1,11 +1,11 @@
 {
-  "name": "Game Library",
+  "name": "Library",
   "short_name": "Library",
   "start_url": "./library.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1210",
-  "theme_color": "#0d1210",
+  "background_color": "#070e1a",
+  "theme_color": "#070e1a",
   "icons": [
     {
       "src": "./app-icon.svg",
