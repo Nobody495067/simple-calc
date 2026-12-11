@@ -374,6 +374,7 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
 
 
 .game-meta{display:block;padding:1px 10px 8px;color:#8794b2;font-size:8px}.card-actions{display:flex;gap:5px;padding:0 8px 8px}.card-play{flex:1;min-height:27px;padding:5px 8px;border-radius:5px;background:#6d28d9;color:#fff;font-size:9px}.card-play:hover{background:#7c3aed}.card-more{width:28px;min-width:28px;padding:0;border:1px solid var(--library-border);border-radius:5px;background:#0d1730;color:#d5dcf1;font-size:14px}.view-button{min-width:28px}.view-button.active{background:#6d28d9;color:white}.filter-extra{margin:-3px 0 10px;padding:9px 12px;border:1px solid var(--library-border);border-radius:8px;background:#101a32;color:#c4cce1;font-size:10px}.filter-extra[hidden]{display:none!important}body.list-view #list{grid-template-columns:1fr}body.list-view #list .item{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}body.list-view #list .game-card{display:contents}body.list-view #list .game-art{grid-column:1;grid-row:1/4;width:78px;aspect-ratio:1}body.list-view #list .item-title{grid-column:2;grid-row:1;padding:8px 12px;min-height:0}body.list-view #list .game-meta{grid-column:2;grid-row:2;padding:0 12px}body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px}body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
+.item{position:relative}.games-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.catalog-actions{display:flex;align-items:center;gap:7px}.view-toggle{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--library-border);border-radius:8px;background:#101a32}.view-button{width:27px;height:25px;padding:0;background:transparent;color:#aeb9d4;border-radius:5px}.view-button.active{background:#6d28d9;color:#fff}.sort-control{display:flex;align-items:center;gap:6px;color:#9ba8c4;font-size:9px}.sort-control select{max-width:125px;padding:7px 8px;border:1px solid var(--library-border);border-radius:7px;background:#101a32;color:#edf0ff;font-size:9px}.toolbar-filter{padding:7px 10px;border:1px solid var(--library-border);border-radius:7px;background:#101a32;color:#e3e7f7;font-size:9px}.filter-extra{margin:-2px 0 9px;padding:9px 12px;border:1px solid var(--library-border);border-radius:8px;background:#101a32;color:#c4cce1;font-size:10px}.filter-extra[hidden]{display:none!important}.filter-extra input{accent-color:#7c3aed}
   </style>
 
 <script id="fullscreen-script">
@@ -477,7 +478,9 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
       <button class="side-link" type="button" onclick="document.getElementById('all-games-button').click()">▤ <span>Library</span></button>
       <a class="side-link" href="directory.html">⇩ <span>Downloads</span></a>
       <div class="side-label">COMMUNITY / SOCIAL</div>
-      <button class="side-link" type="button" onclick="document.getElementById('youtube-area').scrollIntoView({behavior:'smooth'})">♧ <span>Game Suggestions</span></button>
+      <a class="side-link" href="#music-area">♫ <span>Spotify Music</span></a>
+      <a class="side-link" href="#youtube-area">▶ <span>YouTube Player</span></a>
+      <a class="side-link" href="#archive-directory-section">▤ <span>ROM Directory</span></a>
       <div class="side-label">UTILITIES</div>
       <a class="side-link" href="settings.html">⚙ <span>Settings</span></a>
     </aside>
@@ -1729,8 +1732,9 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
     document.getElementById("clear-recent").addEventListener("click",()=>{saveStoredList(RECENT_KEY,[]);renderRecentGames();});
     document.getElementById("sort-games").addEventListener("change",event=>{currentSort=event.target.value;currentListOrder="";filterItems();});
     document.getElementById("filters-toggle").addEventListener("click",()=>{const panel=document.getElementById("filter-extra");panel.hidden=!panel.hidden;});
-    document.getElementById("grid-view-button").addEventListener("click",()=>document.body.classList.remove("list-view"));
-    document.getElementById("list-view-button").addEventListener("click",()=>document.body.classList.add("list-view"));
+    document.getElementById("grid-view-button").addEventListener("click",()=>setCatalogView("grid"));
+    document.getElementById("list-view-button").addEventListener("click",()=>setCatalogView("list"));
+    function setCatalogView(view){document.body.classList.toggle("list-view",view==="list");for(const pair of [["grid-view-button",view==="grid"],["list-view-button",view==="list"]]){const b=document.getElementById(pair[0]);b.classList.toggle("active",pair[1]);b.setAttribute("aria-pressed",String(pair[1]));}}
 
     function getSpotifyEmbedUrl(value) {
       try {
