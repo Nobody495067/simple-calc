@@ -375,6 +375,72 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
 
 .game-meta{display:block;padding:1px 10px 8px;color:#8794b2;font-size:8px}.card-actions{display:flex;gap:5px;padding:0 8px 8px}.card-play{flex:1;min-height:27px;padding:5px 8px;border-radius:5px;background:#6d28d9;color:#fff;font-size:9px}.card-play:hover{background:#7c3aed}.card-more{width:28px;min-width:28px;padding:0;border:1px solid var(--library-border);border-radius:5px;background:#0d1730;color:#d5dcf1;font-size:14px}.view-button{min-width:28px}.view-button.active{background:#6d28d9;color:white}.filter-extra{margin:-3px 0 10px;padding:9px 12px;border:1px solid var(--library-border);border-radius:8px;background:#101a32;color:#c4cce1;font-size:10px}.filter-extra[hidden]{display:none!important}body.list-view #list{grid-template-columns:1fr}body.list-view #list .item{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}body.list-view #list .game-card{display:contents}body.list-view #list .game-art{grid-column:1;grid-row:1/4;width:78px;aspect-ratio:1}body.list-view #list .item-title{grid-column:2;grid-row:1;padding:8px 12px;min-height:0}body.list-view #list .game-meta{grid-column:2;grid-row:2;padding:0 12px}body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px}body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
 .item{position:relative}.games-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.catalog-actions{display:flex;align-items:center;gap:7px}.view-toggle{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--library-border);border-radius:8px;background:#101a32}.view-button{width:27px;height:25px;padding:0;background:transparent;color:#aeb9d4;border-radius:5px}.view-button.active{background:#6d28d9;color:#fff}.sort-control{display:flex;align-items:center;gap:6px;color:#9ba8c4;font-size:9px}.sort-control select{max-width:125px;padding:7px 8px;border:1px solid var(--library-border);border-radius:7px;background:#101a32;color:#edf0ff;font-size:9px}.toolbar-filter{padding:7px 10px;border:1px solid var(--library-border);border-radius:7px;background:#101a32;color:#e3e7f7;font-size:9px}.filter-extra{margin:-2px 0 9px;padding:9px 12px;border:1px solid var(--library-border);border-radius:8px;background:#101a32;color:#c4cce1;font-size:10px}.filter-extra[hidden]{display:none!important}.filter-extra input{accent-color:#7c3aed}
+
+/* Final launcher skin overrides legacy green components */
+:root{--library-panel:#111a31;--library-border:rgba(145,157,202,.2);--library-text:#f4f5ff;--library-muted:#929fbd;--library-accent:#7c3aed;--library-hover:#1b2544;--library-cover:#182542;--library-shadow:0 8px 22px rgba(0,0,0,.28)}
+html,body{background:#080d1d!important;color:#f4f5ff!important}
+body{background:radial-gradient(ellipse at 52% -12%,rgba(82,57,164,.22),transparent 46%),linear-gradient(155deg,#0c142a,#080d1d 65%,#090e20)!important}
+button{background:#6d28d9;color:#fff}
+button:hover{background:#7c3aed}
+.launcher-topbar{background:rgba(11,17,36,.97);border-color:var(--library-border)}
+.launcher-sidebar{background:#0c1429;border-color:var(--library-border)}
+.install-app-button{background:#6d28d9!important;color:#fff!important;border-color:#8b5cf6!important}
+.games-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.games-heading{display:flex;align-items:center;gap:9px;margin:0}
+.games-heading h2{font-size:17px;color:#f4f5ff}
+.games-heading #game-count{font-size:9px!important;background:#121c36;border:1px solid var(--library-border);border-radius:99px;padding:3px 8px;color:#9ba8c4}
+.catalog-actions,.view-toggle{display:flex;align-items:center;gap:7px}
+.view-toggle{padding:3px;border:1px solid var(--library-border);border-radius:8px;background:#101a32}
+.view-button{width:28px;min-width:28px;height:26px;padding:0;background:transparent;color:#aeb9d4;border-radius:5px}
+.view-button.active{background:#6d28d9;color:#fff}
+.sort-control{display:flex;align-items:center;gap:6px;color:#9ba8c4;font-size:9px}
+.sort-control select,.toolbar-filter{padding:7px 9px;border:1px solid var(--library-border);border-radius:7px;background:#101a32;color:#eef0ff;font-size:9px}
+.popular-controls{display:flex;justify-content:flex-start;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 13px;padding-bottom:4px}
+.filter-btn{padding:7px 11px;border:1px solid var(--library-border);border-radius:7px;background:#111b34;color:#d0d7ec;font-size:9px}
+.filter-btn.active,.filter-btn:hover{background:#6d28d9;border-color:#8b5cf6;color:#fff}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px;align-items:start}
+.item{position:relative;min-width:0}
+.game-card{display:flex;flex-direction:column;width:100%;padding:0;overflow:hidden;text-align:left;background:#111b32;border:1px solid var(--library-border);border-radius:9px;color:#f4f5ff;box-shadow:none;cursor:pointer}
+.game-card:hover{background:#17213d;border-color:rgba(124,58,237,.65)}
+.game-art{aspect-ratio:1/1;background:#172342}
+.game-art-fallback{background:radial-gradient(circle at 75% 20%,hsla(var(--cover-hue,250),75%,68%,.4),transparent 38%),linear-gradient(145deg,hsl(var(--cover-hue,250),36%,27%),#10172b 78%)}
+.item-title{min-height:35px;padding:8px 10px 2px;color:#f4f5ff;font-size:11px;line-height:1.25;font-weight:750}
+.favorite-toggle{position:absolute;z-index:5;top:8px;right:8px;width:27px;height:27px;min-width:27px;margin:0;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(8,13,29,.84);color:#fff;font-size:15px;line-height:1}
+.favorite-toggle.is-favorite{color:#c4b5fd;border-color:#8b5cf6}
+.game-meta{display:block;padding:1px 10px 8px;color:#8794b2;font-size:8px}
+.card-actions{display:flex;gap:5px;padding:0 8px 8px}
+.card-play{flex:1;min-height:27px;padding:5px 8px;border-radius:5px;background:#6d28d9;color:#fff;font-size:9px}
+.card-play:hover{background:#7c3aed}
+.card-more{width:28px;min-width:28px;padding:0;border:1px solid var(--library-border);border-radius:5px;background:#0d1730;color:#d5dcf1;font-size:14px}
+.library-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.tool-card{min-width:0;padding:15px;border:1px solid var(--library-border);border-radius:11px;background:linear-gradient(145deg,#121d38,#0e172e)}
+.rom-tool{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.rom-tool h2{margin:0;color:#f4f5ff;font-size:14px}
+.rom-tool p{margin:0;color:#96a3c0;font-size:10px}
+.tool-button{display:block;width:100%;margin-top:auto;padding:9px;border-radius:6px;background:#6d28d9;color:#fff;text-decoration:none;text-align:center;font-size:10px;font-weight:750}
+.music-area{margin:0!important;padding:15px!important;border:1px solid var(--library-border)!important;border-radius:11px!important;background:linear-gradient(145deg,#121d38,#0e172e)!important}
+.music-area summary{cursor:pointer;color:#f4f5ff;font-size:12px;font-weight:750}
+.music-content{grid-template-columns:1fr;gap:10px;padding-top:12px}
+.music-area iframe{width:100%;height:152px;border:1px solid var(--library-border);border-radius:7px}
+.music-form label{color:#e6e9f6;font-size:10px}
+.music-form-row input{background:#0b142b;border:1px solid var(--library-border);color:#fff}
+.music-form-row button{background:#6d28d9}
+.music-note,#music-message,#youtube-message{color:#929fbd;font-size:9px}
+.emulatorjs-panel,.recent-section{background:#111a31;border-color:var(--library-border)}
+.rom-directory-feature{display:none!important}
+.filter-extra{margin:-3px 0 10px;padding:9px 12px;border:1px solid var(--library-border);border-radius:8px;background:#101a32;color:#c4cce1;font-size:10px}
+.filter-extra[hidden]{display:none!important}
+body.list-view #list{grid-template-columns:1fr}
+body.list-view #list .item{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}
+body.list-view #list .game-card{display:contents}
+body.list-view #list .game-art{grid-column:1;grid-row:1/4;width:78px;aspect-ratio:1}
+body.list-view #list .item-title{grid-column:2;grid-row:1;padding:8px 12px;min-height:0}
+body.list-view #list .game-meta{grid-column:2;grid-row:2;padding:0 12px}
+body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px}
+body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
+@media(max-width:850px){.library-tools{grid-template-columns:1fr 1fr}.rom-tool{grid-column:1/-1}}
+@media(max-width:650px){body{padding:56px 10px 24px!important}.launcher-sidebar{position:static;width:auto;display:flex;overflow-x:auto}.side-label{display:none}.side-link{flex:0 0 auto;width:auto}.games-toolbar{align-items:flex-start;flex-direction:column}.catalog-actions{width:100%;justify-content:flex-end}.library-tools{grid-template-columns:1fr}.rom-tool{grid-column:auto}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
   </style>
 
 <script id="fullscreen-script">
@@ -544,7 +610,7 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
         </form>
       </div>
     </details>
-    <details class="music-area" id="youtube-area">
+    <details class="tool-card music-area" id="youtube-area">
       <summary>▶ YouTube Player</summary>
       <div class="music-content">
         <form class="music-form" id="youtube-form">
@@ -1578,8 +1644,8 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
           const favoriteButton=document.createElement("button");
           favoriteButton.type="button";
           favoriteButton.className="favorite-toggle";
-          favoriteButton.setAttribute("aria-label", isFavorite ? "Remove " + title + " from favorites" : "Add " + title + " to favorites");
           const isFavorite=favoriteUrls.has(filename);
+          favoriteButton.setAttribute("aria-label", isFavorite ? "Remove " + title + " from favorites" : "Add " + title + " to favorites");
           favoriteButton.classList.toggle("is-favorite",isFavorite);
           favoriteButton.textContent=isFavorite?"★ Favorited":"☆ Add to favorites";
           favoriteButton.addEventListener("click",(event)=>{event.stopPropagation();toggleFavorite(filename,title,favoriteButton);favoriteButton.setAttribute("aria-label",favoriteUrls.has(filename)?"Remove "+title+" from favorites":"Add "+title+" to favorites");});
