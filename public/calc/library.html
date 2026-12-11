@@ -1854,7 +1854,7 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
 
       const lookup = (async () => {
         const versionMatch = cleanTitle.match(/(\d+(?:\.\d+){1,2})/);
-        const eraMatch = cleanTitle.match(/\b(alpha|beta|indev|infdev)\b/i);
+        const eraMatch = cleanTitle.match(/(alpha|beta|indev|infdev)/i);
         const isMinecraftVersion = Boolean(versionMatch || eraMatch || /^(?:indev|infdev)$/i.test(cleanTitle));
         const api = isMinecraftVersion ? "https://minecraft.wiki/api.php" : "https://commons.wikimedia.org/w/api.php";
         const searchTitle = isMinecraftVersion
