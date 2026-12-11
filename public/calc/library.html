@@ -280,6 +280,57 @@
       .item-title { font-size: 11px; padding: 7px 1px 3px; }
     }
 
+   
+    /* Launcher layout matched to the supplied Vault reference. */
+    :root { --library-accent:#9b6cff; --library-panel:#0d1728; --library-border:rgba(124,157,205,.2); --library-muted:#91a2bd; }
+    html,body { background:#070e1a !important; color:#f2f5ff; }
+    body { padding:58px 158px 34px 150px !important; min-height:100vh; background:radial-gradient(ellipse at 58% 5%,rgba(46,81,130,.24),transparent 40%),linear-gradient(145deg,#091322,#060b15 72%) !important; }
+    body::before { opacity:.12; background:radial-gradient(ellipse at 75% 30%,rgba(104,80,190,.18),transparent 35%); }
+    #library-view { max-width:none; margin:0; min-height:calc(100vh - 58px); }
+    .launcher-topbar { position:fixed; z-index:100000; top:0; left:0; right:0; height:42px; display:flex; align-items:center; gap:20px; padding:0 18px; background:linear-gradient(180deg,rgba(214,222,239,.35),rgba(14,25,43,.94) 88%); border-bottom:1px solid rgba(178,195,226,.2); box-shadow:0 5px 24px rgba(0,0,0,.35); backdrop-filter:blur(12px); }
+    .launcher-brand { width:120px; flex:0 0 120px; display:flex; align-items:center; gap:8px; color:#f3f5ff; text-decoration:none; font-weight:850; font-size:18px; letter-spacing:-.04em; }
+    .launcher-brand small { display:block; margin-top:-2px; color:#a9b5ca; font-size:7px; letter-spacing:.16em; font-weight:700; }
+    .brand-mark { display:grid; place-items:center; width:27px; height:27px; border:1px solid #b9a2ff; border-radius:8px; color:#c5b2ff; font-size:17px; box-shadow:0 0 12px rgba(151,113,255,.32); }
+    .launcher-topbar .search-container { flex:1; max-width:720px; margin:0; }
+    .launcher-topbar #search { min-height:30px; height:30px; padding:5px 12px; border-radius:8px; background:rgba(8,15,27,.55); border:1px solid rgba(195,208,233,.2); font-size:11px; box-shadow:none; }
+    .top-actions { position:static !important; display:flex; align-items:center; gap:9px; margin-left:auto; padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none; }
+    .install-app-button { padding:7px 13px !important; border:1px solid rgba(196,171,255,.5) !important; border-radius:8px !important; background:#e8d8a7 !important; color:#342b18 !important; font-size:10px; font-weight:800; }
+    .settings-link { min-width:29px; width:29px; height:29px; padding:0; border:1px solid rgba(196,208,231,.25); border-radius:8px; background:rgba(13,24,41,.7); color:#e7edff; font-size:16px; }
+    .launcher-sidebar { position:fixed; z-index:99990; top:42px; bottom:0; left:0; width:140px; padding:13px 10px; overflow:auto; background:linear-gradient(180deg,rgba(13,26,46,.98),rgba(7,15,28,.98)); border-right:1px solid rgba(131,159,207,.18); }
+    .side-label { margin:9px 5px 7px; color:#72839f; font-size:8px; font-weight:800; letter-spacing:.12em; }
+    .side-link { display:flex; align-items:center; gap:9px; width:100%; min-height:28px; margin:3px 0; padding:6px 8px; border:1px solid transparent; border-radius:8px; background:transparent; color:#c5d0e3; text-decoration:none; text-align:left; font-size:11px; font-weight:650; cursor:pointer; }
+    .side-link span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .side-link:hover,.side-link.selected { background:linear-gradient(100deg,rgba(116,72,220,.45),rgba(48,37,108,.3)); border-color:rgba(156,112,255,.55); color:#fff; box-shadow:0 0 14px rgba(105,70,210,.15); }
+    h1.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    #game-count { font-size:10px !important; }
+    .popular-controls { justify-content:flex-start; gap:5px; margin:0 0 11px; padding:0 0 5px; overflow-x:auto; }
+    .filter-btn { padding:7px 10px; border-radius:7px; background:#101d31; border:1px solid rgba(124,157,205,.18); color:#d8e2f5; font-size:9px; }
+    .filter-btn.active,.filter-btn:hover { background:#6940c9; border-color:#9b75ff; color:#fff; box-shadow:0 0 12px rgba(126,83,236,.2); }
+    .featured-game { position:relative; display:flex; align-items:center; min-height:154px; margin:0 0 15px; padding:22px 25px; overflow:hidden; border:1px solid rgba(121,153,207,.26); border-radius:13px; background:linear-gradient(90deg,rgba(5,12,23,.98) 0%,rgba(7,16,30,.88) 48%,rgba(9,18,34,.35) 100%),radial-gradient(ellipse at 72% 42%,rgba(80,99,145,.6),transparent 45%),linear-gradient(120deg,#15233b,#0b1220); box-shadow:0 8px 22px rgba(0,0,0,.3); }
+    .featured-copy { position:relative; z-index:2; max-width:60%; }
+    .featured-kicker { color:#d9b65b; font-size:8px; font-weight:900; letter-spacing:.14em; }
+    .featured-copy h2 { margin:7px 0 6px; color:#fff; font-size:clamp(19px,2.5vw,27px); letter-spacing:-.04em; }
+    .featured-copy p { max-width:390px; margin:0 0 11px; color:#aebbd0; font-size:10px; line-height:1.5; }
+    .featured-copy button { padding:8px 12px; border:1px solid rgba(179,149,255,.5); border-radius:7px; background:#7044d3; color:#fff; font-size:10px; }
+    .featured-art { position:absolute; inset:0 0 0 42%; opacity:.52; background:radial-gradient(ellipse at 60% 50%,rgba(120,139,174,.48),transparent 43%),linear-gradient(120deg,transparent,rgba(44,70,112,.25)); }
+    .featured-dots { position:absolute; bottom:8px; left:50%; display:flex; gap:4px; }
+    .featured-dots i { width:4px; height:4px; border-radius:50%; background:#8d9cb4; }
+    .featured-dots i:first-child { background:#b99aff; box-shadow:0 0 7px #a77aff; }
+    .quick-filters { position:fixed; z-index:5; top:52px; right:14px; width:138px; padding:12px 10px; border:1px solid rgba(124,157,205,.22); border-radius:12px; background:rgba(12,23,40,.92); box-shadow:0 8px 22px rgba(0,0,0,.2); }
+    .quick-filters h2 { margin:0 0 3px; font-size:12px; color:#f1f5ff; }
+    .quick-filters p { margin:0 0 8px; color:#8fa0ba; font-size:8px; }
+    .quick-filters button { display:flex; align-items:center; gap:5px; width:100%; margin:4px 0; padding:6px; border:1px solid rgba(124,157,205,.15); border-radius:6px; background:#101d31; color:#dce5f7; text-align:left; font-size:8px; }
+    .quick-filters button span { flex:1; }
+    .quick-filters a { display:block; margin-top:8px; color:#c6b2ff; text-align:center; font-size:8px; text-decoration:none; }
+    #list { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:12px 9px; }
+    .game-art { aspect-ratio:1.18/1; border-radius:8px; }
+    .game-card { border-radius:9px; }
+    .item-title { padding:6px 2px 3px; font-size:10px; }
+    .favorite-toggle { font-size:9px; }
+    .recent-section,.emulatorjs-panel { background:rgba(12,23,40,.86); }
+    @media(max-width:900px) { body { padding-right:14px !important; padding-left:150px !important; } .quick-filters { display:none; } #list { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); } }
+    @media(max-width:620px) { body { padding:54px 10px 24px !important; } .launcher-sidebar { position:static; width:auto; display:flex; gap:4px; padding:7px; margin:0 0 10px; overflow-x:auto; border:1px solid rgba(131,159,207,.18); border-radius:9px; } .side-label { display:none; } .side-link { flex:0 0 auto; width:auto; } .launcher-brand { width:85px; flex-basis:85px; font-size:15px; } .launcher-brand small { display:none; } .launcher-topbar { gap:8px; padding:0 8px; } .install-app-button { padding:6px 8px !important; font-size:9px; } .settings-link { display:none; } .featured-game { min-height:145px; padding:15px; } .featured-copy { max-width:85%; } #list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; } .popular-controls { margin-bottom:9px; } }
+
   </style>
 
 <script id="fullscreen-script">
@@ -366,16 +417,29 @@
 <body>
   <canvas id="three-background" aria-hidden="true"></canvas>
   <div id="library-view">
-    <div class="top-actions">
-      <span class="rom-announcement">Added ROM directory · Easy to use · Instant downloads</span>
-      <a class="settings-link" href="settings.html" aria-label="Open settings" title="Settings">⚙</a>
-          </div>
-    <h1>Unblocked Games</h1>
-    <div style="display:flex;justify-content:center;margin:0 auto 14px"><button type="button" id="install-app" class="filter-btn secondary">Install app</button></div>
-    <div id="game-count" style="text-align: center; color: #888; margin-bottom: 15px; font-weight: bold;">Total Games: 0</div>
-    <div class="search-container">
-      <input type="text" id="search" placeholder="Search games..." oninput="scheduleFilterItems()" style="">
-    </div>
+    <header class="launcher-topbar">
+      <a class="launcher-brand" href="library.html" aria-label="Library home"><span class="brand-mark">L</span><span>Library<small>GAME LAUNCHER</small></span></a>
+      <div class="search-container"><input type="text" id="search" placeholder="Search games, tools and more..." oninput="scheduleFilterItems()"></div>
+      <div class="top-actions">
+        <button type="button" id="install-app" class="install-app-button">Install app</button>
+        <a class="settings-link" href="settings.html" aria-label="Open settings" title="Settings">⚙</a>
+      </div>
+    </header>
+    <aside class="launcher-sidebar" aria-label="Main navigation">
+      <div class="side-label">MAIN</div>
+      <button class="side-link selected" type="button" onclick="document.getElementById('all-games-button').click()">⌂ <span>Home / All</span></button>
+      <button class="side-link" type="button" onclick="document.getElementById('retro-button').click()">▣ <span>PS2 / Classic</span></button>
+      <div class="side-label">LIBRARY &amp; PERSONAL</div>
+      <button class="side-link" type="button" onclick="document.getElementById('favorites-button').click()">☆ <span>Favorites</span></button>
+      <button class="side-link" type="button" onclick="document.getElementById('all-games-button').click()">▤ <span>Library</span></button>
+      <a class="side-link" href="directory.html">⇩ <span>Downloads</span></a>
+      <div class="side-label">COMMUNITY / SOCIAL</div>
+      <button class="side-link" type="button" onclick="document.getElementById('youtube-area').scrollIntoView({behavior:'smooth'})">♧ <span>Game Suggestions</span></button>
+      <div class="side-label">UTILITIES</div>
+      <a class="side-link" href="settings.html">⚙ <span>Settings</span></a>
+    </aside>
+    <h1 class="visually-hidden">Library</h1>
+    <div id="game-count" style="text-align:left;color:#9aabc2;margin:0 0 10px;font-weight:600">Total Games: 0</div>
     <div class="popular-controls" role="group" aria-label="Game categories">
       <button type="button" id="all-games-button" class="filter-btn secondary active" aria-pressed="true">All Games</button>
       <button type="button" id="popular-button" class="filter-btn" aria-pressed="false">Popular</button>
@@ -386,6 +450,19 @@
       <button type="button" id="retro-button" class="filter-btn" aria-pressed="false">Retro</button>
       <button type="button" id="favorites-button" class="filter-btn" aria-pressed="false">★ Favorites</button>
     </div>
+    <section class="featured-game" aria-label="Featured game">
+      <div class="featured-copy"><span class="featured-kicker">FEATURED IN YOUR LIBRARY</span><h2>Find your next favorite game</h2><p>Browse your collection, jump back into a favorite, or discover something new.</p><button type="button" onclick="document.getElementById('list').scrollIntoView({behavior:'smooth'})">Explore games <span>→</span></button></div>
+      <div class="featured-art" aria-hidden="true"></div>
+      <div class="featured-dots"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+    <aside class="quick-filters" aria-label="Quick filters"><h2>Quick Filters</h2><p>Jump directly into a category.</p>
+      <button type="button" onclick="document.getElementById('popular-button').click()">↗ <span>Popular</span> ›</button>
+      <button type="button" onclick="document.getElementById('action-button').click()">⚔ <span>Action</span> ›</button>
+      <button type="button" onclick="document.getElementById('racing-button').click()">◈ <span>Racing</span> ›</button>
+      <button type="button" onclick="document.getElementById('shooting-button').click()">◎ <span>Shooting</span> ›</button>
+      <button type="button" onclick="document.getElementById('retro-button').click()">▣ <span>Retro</span> ›</button>
+      <a href="directory.html">View downloads</a>
+    </aside>
     <section class="rom-directory-feature" id="archive-directory-section" hidden aria-label="ROM directory">
       <div class="rom-directory-copy">
         <span class="rom-directory-eyebrow">RETRO COLLECTION</span>
