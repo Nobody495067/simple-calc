@@ -441,6 +441,84 @@ body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
 @media(max-width:850px){.library-tools{grid-template-columns:1fr 1fr}.rom-tool{grid-column:1/-1}}
 @media(max-width:650px){body{padding:56px 10px 24px!important}.launcher-sidebar{position:static;width:auto;display:flex;overflow-x:auto}.side-label{display:none}.side-link{flex:0 0 auto;width:auto}.games-toolbar{align-items:flex-start;flex-direction:column}.catalog-actions{width:100%;justify-content:flex-end}.library-tools{grid-template-columns:1fr}.rom-tool{grid-column:auto}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+
+/* Library catalog layout: compact navy cards, purple actions, no premium/gold UI. */
+:root{--library-panel:#12132a;--library-border:#23254a;--library-text:#f5f4ff;--library-muted:#9292b2;--library-accent:#7c3aed;--library-hover:#191a38;--library-cover:#171832;--library-shadow:0 8px 20px rgba(0,0,0,.22)}
+html,body{background:#08091b!important;color:#f5f4ff!important}
+body{padding:58px 24px 40px 174px!important;background:radial-gradient(ellipse at 55% -15%,rgba(109,40,217,.18),transparent 44%),linear-gradient(155deg,#0d1025 0%,#08091b 68%,#090b20 100%)!important}
+body::before{opacity:.1!important;background:radial-gradient(ellipse at 76% 18%,rgba(124,58,237,.18),transparent 34%)!important}
+.launcher-topbar{background:rgba(10,11,29,.97)!important;border-color:#23254a!important}
+.launcher-sidebar{top:48px!important;width:150px!important;background:#0d1025!important;border-color:#23254a!important}
+.side-link:hover,.side-link.selected{background:rgba(109,40,217,.24)!important;border-color:rgba(124,58,237,.52)!important}
+.install-app-button,.tool-button,.card-play{background:#6d28d9!important;color:#fff!important}
+.install-app-button:hover,.tool-button:hover,.card-play:hover{background:#7c3aed!important}
+.settings-link{background:#12132a!important;border-color:#34345c!important;color:#ddd6fe!important}
+.library-tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 24px!important}
+.tool-card{min-width:0;padding:16px!important;border:1px solid #23254a!important;border-radius:12px!important;background:#12132a!important;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.rom-tool{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.rom-tool h2{margin:0;color:#f5f4ff;font-size:15px}.rom-tool p{margin:0;color:#a0a0bd;font-size:11px;line-height:1.5}
+.tool-icon{color:#b99aff!important}.tool-button{display:block;width:100%;margin-top:auto;padding:10px 12px;border:0;border-radius:8px;text-align:center;text-decoration:none;font-size:11px;font-weight:800}
+.music-area{margin:0!important;padding:16px!important;border:1px solid #23254a!important;border-radius:12px!important;background:#12132a!important}
+.music-area summary{color:#f5f4ff!important;font-size:13px;font-weight:800}
+.music-content{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:13px}
+.music-area iframe{display:block;width:100%;height:152px;border:1px solid #23254a;border-radius:8px}
+.music-form label{color:#e7e5f4;font-size:11px}.music-form-row input{min-width:0;background:#0c0d22;border:1px solid #29294e;color:#fff}
+.music-form-row button{background:#6d28d9!important}.music-note,#music-message,#youtube-message{color:#9292b2;font-size:10px}
+.games-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
+.games-heading{display:flex;align-items:center;gap:10px;margin:0}.games-heading h2{margin:0;color:#fff;font-size:20px;font-weight:800;letter-spacing:-.035em}
+.games-heading #game-count{margin:0!important;padding:4px 9px!important;border:1px solid #23254a;border-radius:99px;background:#151630;color:#a5a5c1!important;font-size:10px!important;font-weight:700!important}
+.catalog-actions,.view-toggle{display:flex;align-items:center;gap:7px}.view-toggle{padding:3px;border:1px solid #23254a;border-radius:8px;background:#12132a}
+.view-button{width:29px;min-width:29px;height:28px;padding:0;border-radius:6px;background:transparent!important;color:#a7a7c2!important}
+.view-button.active{background:#6d28d9!important;color:#fff!important}
+.sort-control{display:flex;align-items:center;gap:6px;color:#a5a5c1;font-size:11px}
+.sort-control select,.toolbar-filter{padding:8px 10px;border:1px solid #23254a;border-radius:8px;background:#12132a;color:#eeeefe;font-size:11px}
+.toolbar-filter{cursor:pointer}
+.popular-controls{display:flex;justify-content:flex-start;gap:7px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 16px;padding:0 0 5px;scrollbar-width:thin}
+.filter-btn{flex:0 0 auto;padding:8px 13px;border:1px solid #23254a;border-radius:8px;background:#12132a!important;color:#b9b9d0!important;font-size:10px;font-weight:700}
+.filter-btn.active,.filter-btn:hover{background:#6d28d9!important;border-color:#8b5cf6!important;color:#fff!important;box-shadow:none!important}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:13px;align-items:stretch;max-width:none;margin:0}
+#list .item{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #23254a;border-radius:12px;background:#12132a;box-shadow:none;transition:border-color .15s ease,transform .15s ease}
+#list .item:hover{transform:translateY(-2px);border-color:#51408a;filter:none}
+#list .game-card{display:flex;width:100%;padding:0;border:0;border-radius:0;background:transparent!important;color:#f5f4ff;text-align:left;box-shadow:none}
+#list .game-card:hover{background:transparent!important;border-color:transparent!important}
+#list .game-art{width:100%;aspect-ratio:1/1;border-radius:0;background:#171832}
+#list .game-art img{width:100%;height:100%;object-fit:cover}
+#list .game-art-fallback{font-size:clamp(14px,1.1vw,19px)}
+#list .game-badge{display:none!important}
+#list .item-title{display:block;min-height:0;padding:10px 11px 3px;color:#fff;font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .favorite-toggle{position:absolute;z-index:6;top:9px;right:9px;width:28px;height:28px;min-width:28px;margin:0;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(8,9,27,.78)!important;color:#fff!important;font-size:16px;line-height:1}
+#list .favorite-toggle.is-favorite{color:#c4b5fd!important;border-color:#8b5cf6}
+#list .game-meta{display:block;min-height:24px;padding:1px 11px 8px;color:#9292b2;font-size:10px}
+#list .card-actions{display:flex;gap:6px;margin-top:auto;padding:0 9px 9px}
+#list .card-play{flex:1;min-height:31px;padding:7px 10px;border:0;border-radius:7px;background:#6d28d9!important;color:#fff;font-size:10px;font-weight:800}
+#list .card-more{width:31px;min-width:31px;min-height:31px;padding:0;border:1px solid #29294e;border-radius:7px;background:#0d0e23!important;color:#d7d5ed;font-size:15px}
+.featured-game,.quick-filters{display:none!important}
+#recent-section{margin:20px 0 0}#status{color:#9999b7}
+.emulatorjs-panel{border-color:#23254a;background:#12132a}
+body.list-view #list{grid-template-columns:1fr}
+body.list-view #list .item{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center}
+body.list-view #list .game-card{display:contents}
+body.list-view #list .game-art{grid-column:1;grid-row:1/4;width:88px;aspect-ratio:1}
+body.list-view #list .item-title{grid-column:2;grid-row:1;padding:9px 12px 2px}
+body.list-view #list .favorite-toggle{left:56px;right:auto;top:8px}
+body.list-view #list .game-meta{grid-column:2;grid-row:2;padding:0 12px}
+body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px}
+@media(max-width:1000px){.library-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){
+ body{padding:56px 10px 24px!important}
+ .launcher-sidebar{position:static!important;width:auto!important;display:flex;gap:4px;padding:7px;margin:0 0 12px;overflow-x:auto;border:1px solid #23254a;border-radius:10px}
+ .side-label{display:none}.side-link{flex:0 0 auto;width:auto}
+ .launcher-brand{width:85px;flex-basis:85px}.launcher-brand small{display:none}
+ .launcher-topbar{gap:8px;padding:0 8px}.install-app-button{padding:6px 8px!important;font-size:9px}
+ .settings-link{display:flex!important;min-width:35px;height:35px;font-size:17px}
+ .library-tools{grid-template-columns:1fr!important;gap:10px;margin-bottom:20px!important}
+ .games-toolbar{align-items:flex-start;flex-direction:column}.catalog-actions{width:100%;justify-content:flex-end;flex-wrap:wrap}
+ #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.popular-controls{margin-bottom:12px}
+ .filter-btn{padding:8px 11px;font-size:10px}
+}
+@media(min-width:1500px){#list{grid-template-columns:repeat(auto-fill,minmax(166px,1fr))}}
+
   </style>
 
 <script id="fullscreen-script">
@@ -551,6 +629,41 @@ body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
       <a class="side-link" href="settings.html">⚙ <span>Settings</span></a>
     </aside>
     <h1 class="visually-hidden">Library</h1>
+    <section class="library-tools" aria-label="Library tools">
+      <article class="tool-card rom-tool" id="archive-directory-section"><div class="tool-icon">▤</div><h2>ROM Directory</h2><p>Browse systems, find games, and open available download links.</p><a class="tool-button" href="directory.html">Browse ROM Directory ↗</a></article>
+    <details class="tool-card music-area" id="music-area">
+      <summary>♫ Spotify music</summary>
+      <div class="music-content">
+        <iframe id="spotify-player" title="Spotify music player" src="https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <form class="music-form" id="music-form">
+          <label for="spotify-link">Your track, album, or playlist</label>
+          <div class="music-form-row">
+            <input id="spotify-link" type="text" placeholder="https://open.spotify.com/…" required>
+            <button type="submit" aria-label="Load Spotify music" title="Load Spotify music">▶</button>
+          </div>
+          <p class="music-note">No-login previews. Full songs may require signing in to Spotify. Press play to listen.</p>
+          <p id="music-message" role="status"></p>
+        </form>
+      </div>
+    </details>
+    <details class="tool-card music-area" id="youtube-area">
+      <summary>▶ YouTube Player</summary>
+      <div class="music-content">
+        <form class="music-form" id="youtube-form">
+          <label for="youtube-link">Video link</label>
+          <div class="music-form-row">
+            <input id="youtube-link" type="text" placeholder="https://www.youtube.com/watch?v=…" required>
+            <button type="submit" aria-label="Play YouTube video" title="Play YouTube video">▶</button>
+          </div>
+          <p id="youtube-message" role="status"></p>
+        </form>
+        <div class="youtube-preview">
+          <iframe id="youtube-player" title="YouTube video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+        </div>
+      </div>
+    </details>
+
+    </sect
     <div class="games-toolbar"><div class="games-heading"><h2>All Games</h2><div id="game-count">0 Games</div></div><div class="catalog-actions"><div class="view-toggle"><button id="grid-view-button" type="button" class="view-button active">▦</button><button id="list-view-button" type="button" class="view-button">☷</button></div><label class="sort-control">Sort by <select id="sort-games"><option value="default">Default</option><option value="title">A–Z</option><option value="recent">Recently Added</option><option value="popular">Popular</option></select></label><button id="filters-toggle" class="toolbar-filter" type="button">Filters</button></div></div>
     <div class="filter-extra" id="filter-extra" hidden><label><input id="recent-only" type="checkbox"> Recently added only</label></div>
     <div class="popular-controls" role="group" aria-label="Game categories">
@@ -587,47 +700,14 @@ body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
       <iframe id="emulatorjs-frame" title="EmulatorJS retro game player" src="about:blank" data-src="https://nobody495067.github.io/simple-calc/calc/emulatorjs-player.html" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
     </section>
 
+ion>
+    <div id="status">Loading games...</div>
+    <ul id="list"></ul>
     <section id="recent-section" class="recent-section" hidden aria-label="Recently played">
       <div class="section-heading"><h2>Recently played</h2><button type="button" id="clear-recent" class="small-action">Clear</button></div>
       <div id="recent-list" class="recent-list"></div>
-    </section>
-    <div id="status">Loading games...</div>
-    <ul id="list"></ul>
-    <section class="library-tools" aria-label="Library tools">
-      <article class="tool-card rom-tool" id="archive-directory-section"><div class="tool-icon">▤</div><h2>ROM Directory</h2><p>Browse systems, find games, and open available download links.</p><a class="tool-button" href="directory.html">Browse ROM Directory ↗</a></article>
-    <details class="tool-card music-area" id="music-area">
-      <summary>♫ Spotify music</summary>
-      <div class="music-content">
-        <iframe id="spotify-player" title="Spotify music player" src="https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-        <form class="music-form" id="music-form">
-          <label for="spotify-link">Your track, album, or playlist</label>
-          <div class="music-form-row">
-            <input id="spotify-link" type="text" placeholder="https://open.spotify.com/…" required>
-            <button type="submit" aria-label="Load Spotify music" title="Load Spotify music">▶</button>
-          </div>
-          <p class="music-note">No-login previews. Full songs may require signing in to Spotify. Press play to listen.</p>
-          <p id="music-message" role="status"></p>
-        </form>
-      </div>
-    </details>
-    <details class="tool-card music-area" id="youtube-area">
-      <summary>▶ YouTube Player</summary>
-      <div class="music-content">
-        <form class="music-form" id="youtube-form">
-          <label for="youtube-link">Video link</label>
-          <div class="music-form-row">
-            <input id="youtube-link" type="text" placeholder="https://www.youtube.com/watch?v=…" required>
-            <button type="submit" aria-label="Play YouTube video" title="Play YouTube video">▶</button>
-          </div>
-          <p id="youtube-message" role="status"></p>
-        </form>
-        <div class="youtube-preview">
-          <iframe id="youtube-player" title="YouTube video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
-        </div>
-      </div>
-    </details>
-
-    </section>
+    </sect
+ion>
   </div>
 
   <div id="game-container">
@@ -727,7 +807,7 @@ body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
       favorites=exists?favorites.filter(entry=>entry.url!==url):[{url:url,title:title}].concat(favorites);
       saveStoredList(FAVORITES_KEY,favorites);
       favoriteUrls = new Set(favorites.map(entry => entry.url));
-      if(button){button.classList.toggle("is-favorite",!exists);button.textContent=exists?"☆ Add to favorites":"★ Favorited";}
+      if(button){button.classList.toggle("is-favorite",!exists);button.textContent=exists?"☆":"★";}
       if(activeGameFilter==="favorites") filterItems();
     }
     const popularGameKeys = new Set([
@@ -1647,7 +1727,7 @@ body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
           const isFavorite=favoriteUrls.has(filename);
           favoriteButton.setAttribute("aria-label", isFavorite ? "Remove " + title + " from favorites" : "Add " + title + " to favorites");
           favoriteButton.classList.toggle("is-favorite",isFavorite);
-          favoriteButton.textContent=isFavorite?"★ Favorited":"☆ Add to favorites";
+          favoriteButton.textContent=isFavorite?"★":"☆";
           favoriteButton.addEventListener("click",(event)=>{event.stopPropagation();toggleFavorite(filename,title,favoriteButton);favoriteButton.setAttribute("aria-label",favoriteUrls.has(filename)?"Remove "+title+" from favorites":"Add "+title+" to favorites");});
           item.append(favoriteButton);
           const meta=document.createElement("span");meta.className="game-meta";meta.textContent=item.dataset.sports==="true"?"Sports":item.dataset.puzzle==="true"?"Puzzle":item.dataset.arcade==="true"?"Arcade":item.dataset.action==="true"?"Action":"Game";item.append(meta);
