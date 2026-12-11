@@ -520,6 +520,28 @@ body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px
 @media(min-width:1500px){#list{grid-template-columns:repeat(auto-fill,minmax(166px,1fr))}}
 
 
+/* Community / Social navigation opens each tool as its own tab-like view. */
+.community-tab-link.active{background:rgba(109,40,217,.28)!important;border-color:#6d28d9!important;color:#fff!important}
+body.community-tab-active .games-toolbar,
+body.community-tab-active #filter-extra,
+body.community-tab-active .popular-controls,
+body.community-tab-active .featured-game,
+body.community-tab-active .quick-filters,
+body.community-tab-active #emulatorjs-section,
+body.community-tab-active #status,
+body.community-tab-active #list,
+body.community-tab-active #recent-section{display:none!important}
+body.community-tab-active .library-tools{display:block!important;max-width:980px;margin:34px auto!important}
+body.community-tab-active .library-tools>.tool-card{display:none!important}
+body.community-tab-active .library-tools>.tool-card.active-community-tool{display:flex!important}
+body.community-tab-active .library-tools>details.active-community-tool{display:block!important}
+body.community-tab-active .library-tools>.tool-card.active-community-tool .music-content{display:grid!important}
+body.community-tab-active .library-tools>.tool-card.active-community-tool[open]{display:block!important}
+body.community-tab-active .library-tools>.tool-card.active-community-tool .music-content{grid-template-columns:minmax(0,1fr)!important}
+body.community-tab-active .library-tools>.tool-card.active-community-tool iframe{max-width:100%}
+body.community-tab-active .library-tools>.tool-card.active-community-tool .youtube-row{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){body.community-tab-active .library-tools{margin:20px auto!important}}
+
 /* Category quick filters live in the Filters dropdown instead of taking a full row. */
 .games-toolbar{position:relative;z-index:12}
 .catalog-actions{position:relative}
@@ -633,16 +655,16 @@ body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px
     </header>
     <aside class="launcher-sidebar" aria-label="Main navigation">
       <div class="side-label">MAIN</div>
-      <button class="side-link selected" type="button" onclick="document.getElementById('all-games-button').click()">⌂ <span>Home / All</span></button>
+      <button class="side-link selected" id="home-tab-link" type="button" onclick="showCommunityTab('home');document.getElementById('all-games-button').click()">⌂ <span>Home / All</span></button>
       <button class="side-link" type="button" onclick="document.getElementById('retro-button').click()">▣ <span>PS2 / Classic</span></button>
       <div class="side-label">LIBRARY &amp; PERSONAL</div>
       <button class="side-link" type="button" onclick="document.getElementById('favorites-button').click()">☆ <span>Favorites</span></button>
       <button class="side-link" type="button" onclick="document.getElementById('all-games-button').click()">▤ <span>Library</span></button>
       <a class="side-link" href="directory.html">⇩ <span>Downloads</span></a>
       <div class="side-label">COMMUNITY / SOCIAL</div>
-      <a class="side-link" href="#music-area">♫ <span>Spotify Music</span></a>
-      <a class="side-link" href="#youtube-area">▶ <span>YouTube Player</span></a>
-      <a class="side-link" href="#archive-directory-section">▤ <span>ROM Directory</span></a>
+      <a class="side-link community-tab-link" href="#music-area" data-community-tab="spotify">♫ <span>Spotify Music</span></a>
+      <a class="side-link community-tab-link" href="#youtube-area" data-community-tab="youtube">▶ <span>YouTube Player</span></a>
+      <a class="side-link community-tab-link" href="#archive-directory-section" data-community-tab="rom">▤ <span>ROM Directory</span></a>
       <div class="side-label">UTILITIES</div>
       <a class="side-link" href="settings.html">⚙ <span>Settings</span></a>
     </aside>
@@ -1787,6 +1809,38 @@ ion>
       const matchingArtwork = gameArtworkByTitle.get(normalizeGameName(title));
       return matchingArtwork ? [new URL(matchingArtwork, libraryDirectory).href] : [];
     }
+
+    function showCommunityTab(tab) {
+      const tools = {
+        spotify: document.getElementById("music-area"),
+        youtube: document.getElementById("youtube-area"),
+        rom: document.getElementById("archive-directory-section")
+      };
+      const isHome = tab === "home";
+      document.body.classList.toggle("community-tab-active", !isHome);
+      document.querySelectorAll(".community-tab-link").forEach(link => {
+        const active = link.dataset.communityTab === tab;
+        link.classList.toggle("active", active);
+        link.setAttribute("aria-current", active ? "page" : "false");
+      });
+      document.getElementById("home-tab-link")?.classList.toggle("selected", isHome);
+      Object.entries(tools).forEach(([name, section]) => {
+        if (!section) return;
+        const active = name === tab;
+        section.classList.toggle("active-community-tool", active);
+        if (section.tagName === "DETAILS") section.open = active;
+      });
+      if (!isHome) {
+        document.getElementById("library-tools")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    }
+
+    document.querySelectorAll(".community-tab-link").forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        showCommunityTab(link.dataset.communityTab);
+      });
+    });
 
     function setGameFilter(filter) {
       activeGameFilter = filter;
