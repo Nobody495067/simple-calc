@@ -589,6 +589,28 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
 @media(max-width:700px){#list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 @media(min-width:1500px){#list{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important}}
 
+  /* Featured carousel and header stacking fixes. */
+.launcher-topbar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147483000!important;background:rgba(8,12,29,.99)!important;backdrop-filter:blur(16px);isolation:isolate}
+.launcher-topbar .search-container,.launcher-topbar #search{position:relative;z-index:1}
+#library-view{isolation:isolate}
+.item:hover,.item:focus-within{z-index:0!important;transform:translateY(-2px)}
+#list,.games-toolbar,.popular-controls,.library-tools{position:relative;z-index:0}
+.featured-game{min-height:clamp(190px,23vw,290px);margin:14px 0 20px;padding:30px 34px;border-radius:16px;background:#10182d;isolation:isolate}
+.featured-art{position:absolute;inset:0 0 0 30%;opacity:1;background-position:center 35%;background-size:cover;background-repeat:no-repeat;transition:opacity .35s ease}
+.featured-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,12,27,.99) 0%,rgba(7,12,27,.91) 34%,rgba(7,12,27,.42) 72%,rgba(7,12,27,.2) 100%);pointer-events:none}
+.featured-copy{z-index:2;max-width:min(58%,620px)}
+.featured-kicker{font-size:10px;color:#bda4ff;letter-spacing:.16em}
+.featured-copy h2{font-size:clamp(23px,3vw,38px);margin:10px 0 8px}
+.featured-copy p{font-size:12px;max-width:440px;line-height:1.6}
+.featured-copy button{font-size:11px;padding:10px 16px}
+.featured-controls{position:absolute;z-index:3;right:18px;bottom:15px;display:flex;align-items:center;gap:10px}
+.featured-controls>button{width:30px;height:30px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(9,14,30,.72);color:#fff;font-size:22px;line-height:1}
+.featured-dots{position:static;display:flex;align-items:center;gap:6px}
+.featured-dots button{width:7px;height:7px;min-width:7px;padding:0;border:0;border-radius:50%;background:#8390ad;opacity:.7}
+.featured-dots button[aria-current="true"]{width:19px;border-radius:9px;background:#b99aff;opacity:1;box-shadow:0 0 8px #a77aff}
+.popular-controls{scrollbar-width:thin}
+@media(max-width:620px){.featured-game{min-height:205px;padding:20px 17px;margin-top:10px}.featured-art{inset:0 0 0 10%}.featured-shade{background:linear-gradient(90deg,rgba(7,12,27,.97),rgba(7,12,27,.72) 70%,rgba(7,12,27,.35))}.featured-copy{max-width:88%}.featured-copy h2{font-size:23px}.featured-copy p{font-size:10px}.featured-controls{right:12px;bottom:10px;gap:7px}.launcher-topbar{height:48px!important}}
+@media(prefers-reduced-motion:reduce){.featured-art{transition:none}}
   </style>
 
 <script id="fullscreen-script">
@@ -753,10 +775,10 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
       <button type="button" id="retro-button" class="filter-btn" aria-pressed="false">Retro</button>
       <button type="button" id="favorites-button" class="filter-btn" aria-pressed="false">★ Favorites</button>
     </div>
-    <section class="featured-game" aria-label="Featured game">
-      <div class="featured-copy"><span class="featured-kicker">FEATURED IN YOUR LIBRARY</span><h2>Find your next favorite game</h2><p>Browse your collection, jump back into a favorite, or discover something new.</p><button type="button" onclick="document.getElementById('list').scrollIntoView({behavior:'smooth'})">Explore games <span>→</span></button></div>
-      <div class="featured-art" aria-hidden="true"></div>
-      <div class="featured-dots"><i></i><i></i><i></i><i></i><i></i></div>
+    <section class="featured-game" id="featured-games" aria-label="Featured games carousel" aria-roledescription="carousel">
+      <div class="featured-art" id="featured-art" aria-hidden="true"></div><div class="featured-shade" aria-hidden="true"></div>
+      <div class="featured-copy"><span class="featured-kicker">FEATURED GAMES</span><h2 id="featured-title">Explore your game collection</h2><p id="featured-description">Discover something new from your library. Featured games rotate automatically.</p><button type="button" id="featured-play">Explore game <span aria-hidden="true">→</span></button></div>
+      <div class="featured-controls"><button type="button" id="featured-prev" aria-label="Previous featured game">‹</button><div class="featured-dots" id="featured-dots" role="group" aria-label="Choose featured slide"></div><button type="button" id="featured-next" aria-label="Next featured game">›</button></div>
     </section>
     <aside class="quick-filters" aria-label="Quick filters"><h2>Quick Filters</h2><p>Jump directly into a category.</p>
       <button type="button" onclick="document.getElementById('popular-button').click()">↗ <span>Popular</span> ›</button>
@@ -2160,23 +2182,30 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("./sw.js").catch(error => console.warn("PWA registration failed:", error));
     }
-      // Use an existing library cover for the hero artwork once cards have loaded.
+    // Populate the hero carousel from real library cards once the manifest loads.
     (() => {
-      const target = document.querySelector(".featured-art");
-      const gameList = document.getElementById("list");
-      if (!target || !gameList) return;
-      const applyArtwork = () => {
-        const cover = gameList.querySelector(".game-art img");
-        if (!cover || !cover.src) return false;
-        target.style.backgroundImage = 'linear-gradient(90deg,rgba(5,12,23,.2),rgba(5,12,23,.12)),url("' + cover.src.replace(/"/g, "%22") + '")';
-        target.style.backgroundSize = "cover";
-        target.style.backgroundPosition = "center 35%";
-        target.style.opacity = ".58";
-        return true;
-      };
-      if (applyArtwork()) return;
-      const observer = new MutationObserver(() => { if (applyArtwork()) observer.disconnect(); });
-      observer.observe(gameList, { childList:true, subtree:true });
+      const root=document.getElementById("featured-games"); if(!root)return;
+      const art=document.getElementById("featured-art"),title=document.getElementById("featured-title"),description=document.getElementById("featured-description"),dots=document.getElementById("featured-dots"),play=document.getElementById("featured-play");
+      const slides=[]; let active=0,timer=0;
+      const descriptions=["Jump back into the action.","A featured pick from your collection.","Discover another game in your library.","Ready when you are."];
+      function paint(index){
+        if(!slides.length)return; active=(index+slides.length)%slides.length; const slide=slides[active];
+        title.textContent=slide.title; description.textContent=descriptions[active%descriptions.length];
+        art.style.backgroundImage=slide.image ? 'linear-gradient(90deg,rgba(5,10,24,.08),rgba(5,10,24,.08)),url("'+slide.image.replace(/["\\\\]/g,"%22")+'")' : "radial-gradient(ellipse at 70% 45%,rgba(119,93,190,.7),transparent 55%),linear-gradient(120deg,#19264b,#0b1220)";
+        play.onclick=()=>{const card=slides[active].item.querySelector(".game-card");if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}else document.getElementById("list").scrollIntoView({behavior:"smooth",block:"start"});};
+        dots.querySelectorAll("button").forEach((button,i)=>button.setAttribute("aria-current",String(i===active)));
+      }
+      function restart(){if(timer)clearInterval(timer);timer=slides.length>1?setInterval(()=>paint(active+1),6000):0;}
+      function collect(){
+        if(slides.length)return;
+        Array.from(document.querySelectorAll("#list .item")).slice(0,8).forEach(item=>{const name=item.dataset.title||item.querySelector(".item-title")?.textContent?.trim();if(!name)return;const image=item.querySelector(".game-art img");slides.push({title:name,image:image?.currentSrc||image?.src||"",item});});
+        if(!slides.length)return;
+        dots.replaceChildren();slides.forEach((slide,i)=>{const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-label","Show "+slide.title);dot.addEventListener("click",()=>{paint(i);restart();});dots.append(dot);});paint(0);restart();
+      }
+      document.getElementById("featured-prev").addEventListener("click",()=>{paint(active-1);restart();});
+      document.getElementById("featured-next").addEventListener("click",()=>{paint(active+1);restart();});
+      const list=document.getElementById("list");if(list){const observer=new MutationObserver(()=>{if(!slides.length)collect();});observer.observe(list,{childList:true});}
+      collect();root.addEventListener("mouseenter",()=>{if(timer){clearInterval(timer);timer=0;}});root.addEventListener("mouseleave",restart);root.addEventListener("focusin",()=>{if(timer){clearInterval(timer);timer=0;}});root.addEventListener("focusout",event=>{if(!root.contains(event.relatedTarget))restart();});
     })();
   </script>
 
