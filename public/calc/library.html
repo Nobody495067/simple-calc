@@ -818,6 +818,21 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
     let gamePaths = new Set();
     let gameImageManifest = {};
     let gameArtworkByTitle = new Map();
+    const pendingArtworkLookups = new Map();
+    const ARTWORK_CACHE_PREFIX = "libraryAuthenticArtwork:";
+    const artworkObserver = "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => {
+          entries.forEach(async (entry) => {
+            if (!entry.isIntersecting) return;
+            const image = entry.target;
+            artworkObserver.unobserve(image);
+            if (image.dataset.artworkLookupStarted === "true") return;
+            image.dataset.artworkLookupStarted = "true";
+            const url = await fetchAuthenticArtwork(image.dataset.artworkTitle || "");
+            if (url && image.isConnected) image.src = url;
+          });
+        }, { rootMargin: "420px 0px" })
+      : null;
     let publisherGames = new Map();
     const libraryDirectory = Array.from(document.querySelectorAll('meta[name="library-manifest-base"]')).at(-1)?.content
       || new URL("./", window.location.href).href;
@@ -1759,31 +1774,37 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
           }
 
           const imageCandidates = getImageCandidates(filename, title);
-          if (imageCandidates.length > 0) {
-            const image = document.createElement("img");
-            if (filename === "./additions/pokerogue/index.html") image.className = "game-logo";
-            image.alt = "";
-            // Begin every cover immediately; prioritize the first visible row.
-            // Only the first row should request artwork immediately. The other
-            // 960+ covers load as the visitor scrolls, avoiding a burst of
-            // hundreds of requests to GitHub Pages.
-            image.loading = originalIndex < 6 ? "eager" : "lazy";
-            image.fetchPriority = originalIndex < 6 ? "high" : "low";
-            image.decoding = "async";
-            image.onload = () => {
-              fallback.hidden = true;
-            };
-            let candidateIndex = 0;
-            image.onerror = () => {
+          const image = document.createElement("img");
+          if (filename === "./additions/pokerogue/index.html") image.className = "game-logo";
+          image.alt = "";
+          image.loading = originalIndex < 6 ? "eager" : "lazy";
+          image.fetchPriority = originalIndex < 6 ? "high" : "low";
+          image.decoding = "async";
+          image.dataset.artworkTitle = title;
+          image.onload = () => { fallback.hidden = true; };
+          let candidateIndex = 0;
+          let wikiFallbackTried = false;
+          image.onerror = async () => {
+            if (candidateIndex + 1 < imageCandidates.length) {
               candidateIndex += 1;
-              if (candidateIndex < imageCandidates.length) {
-                image.src = imageCandidates[candidateIndex];
-              } else {
-                image.remove();
-              }
-            };
-            image.src = imageCandidates[candidateIndex];
-            art.prepend(image);
+              image.src = imageCandidates[candidateIndex];
+              return;
+            }
+            if (!wikiFallbackTried) {
+              wikiFallbackTried = true;
+              const verifiedUrl = await fetchAuthenticArtwork(title);
+              if (verifiedUrl) { image.src = verifiedUrl; return; }
+            }
+            image.remove();
+            fallback.hidden = false;
+          };
+          art.prepend(image);
+          if (imageCandidates.length) {
+            image.src = imageCandidates[0];
+          } else if (artworkObserver) {
+            artworkObserver.observe(image);
+          } else {
+            fetchAuthenticArtwork(title).then(url => { if (url) image.src = url; else image.remove(); });
           }
 
           const favoriteButton=document.createElement("button");
@@ -1818,6 +1839,48 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
       } catch (error) {
         status.textContent = error.message;
       }
+    }
+
+    async function fetchAuthenticArtwork(title) {
+      const cleanTitle = String(title || "").trim();
+      const normalized = normalizeGameName(cleanTitle);
+      if (!normalized || normalized.length < 3) return null;
+      const cacheKey = ARTWORK_CACHE_PREFIX + normalized;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) return cached === "__none__" ? null : cached;
+      } catch {}
+      if (pendingArtworkLookups.has(normalized)) return pendingArtworkLookups.get(normalized);
+
+      const lookup = (async () => {
+        const isMinecraftVersion = /^(?:(?:alpha|beta|indev|infdev)\s*)?1?\.?\d+(?:\.\d+)?(?:\s|$)/i.test(cleanTitle)
+          || /^(?:alpha|beta|indev)$/i.test(cleanTitle);
+        const api = isMinecraftVersion ? "https://minecraft.wiki/api.php" : "https://commons.wikimedia.org/w/api.php";
+        const params = new URLSearchParams({
+          action: "query", generator: "search", gsrsearch: cleanTitle,
+          gsrnamespace: "6", gsrlimit: "8", prop: "imageinfo",
+          iiprop: "url", iiurlwidth: "640", format: "json", origin: "*"
+        });
+        try {
+          const response = await fetch(api + "?" + params.toString(), { credentials: "omit" });
+          if (!response.ok) throw new Error("Artwork lookup unavailable");
+          const data = await response.json();
+          const pages = Object.values(data?.query?.pages || {});
+          const match = pages.map(page => {
+            const fileName = String(page.title || "").replace(/^File:/i, "").replace(/\.[a-z0-9]{2,5}$/i, "");
+            const fileKey = normalizeGameName(fileName);
+            const info = page.imageinfo?.[0];
+            const url = info?.thumburl || info?.url;
+            const exact = fileKey === normalized || (normalized.length >= 5 && fileKey.includes(normalized));
+            return exact && url && /^https:\/\//i.test(url) ? url : null;
+          }).find(Boolean) || null;
+          try { localStorage.setItem(cacheKey, match || "__none__"); } catch {}
+          return match;
+        } catch { return null; }
+      })();
+      pendingArtworkLookups.set(normalized, lookup);
+      try { return await lookup; }
+      finally { pendingArtworkLookups.delete(normalized); }
     }
 
     function getImageCandidates(filename, title = getTitle(filename)) {
