@@ -521,6 +521,9 @@ body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px
 
 
 /* Community / Social navigation opens each tool as its own tab-like view. */
+.library-tools{display:none!important}
+body.community-tab-active .library-tools{display:block!important}
+
 .community-tab-link.active{background:rgba(109,40,217,.28)!important;border-color:#6d28d9!important;color:#fff!important}
 body.community-tab-active .games-toolbar,
 body.community-tab-active #filter-extra,
@@ -1831,7 +1834,7 @@ ion>
         if (section.tagName === "DETAILS") section.open = active;
       });
       if (!isHome) {
-        document.getElementById("library-tools")?.scrollIntoView({behavior:"smooth",block:"start"});
+        document.querySelector(".library-tools")?.scrollIntoView({behavior:"smooth",block:"start"});
       }
     }
 
