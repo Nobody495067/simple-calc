@@ -296,6 +296,7 @@
     .top-actions { position:static !important; display:flex; align-items:center; gap:9px; margin-left:auto; padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none; }
     .install-app-button { padding:7px 13px !important; border:1px solid rgba(196,171,255,.5) !important; border-radius:8px !important; background:#e8d8a7 !important; color:#342b18 !important; font-size:10px; font-weight:800; }
     .settings-link { min-width:29px; width:29px; height:29px; padding:0; border:1px solid rgba(196,208,231,.25); border-radius:8px; background:rgba(13,24,41,.7); color:#e7edff; font-size:16px; }
+    .games-heading { display:flex; align-items:center; gap:9px; margin:0 0 8px; } .games-heading h2 { margin:0; color:#f3f6ff; font-size:15px; letter-spacing:-.02em; } .games-heading #game-count { padding:3px 7px; border:1px solid rgba(124,157,205,.18); border-radius:99px; background:#101d31; font-size:8px !important; }
     .launcher-sidebar { position:fixed; z-index:99990; top:42px; bottom:0; left:0; width:140px; padding:13px 10px; overflow:auto; background:linear-gradient(180deg,rgba(13,26,46,.98),rgba(7,15,28,.98)); border-right:1px solid rgba(131,159,207,.18); }
     .side-label { margin:9px 5px 7px; color:#72839f; font-size:8px; font-weight:800; letter-spacing:.12em; }
     .side-link { display:flex; align-items:center; gap:9px; width:100%; min-height:28px; margin:3px 0; padding:6px 8px; border:1px solid transparent; border-radius:8px; background:transparent; color:#c5d0e3; text-decoration:none; text-align:left; font-size:11px; font-weight:650; cursor:pointer; }
@@ -439,7 +440,7 @@
       <a class="side-link" href="settings.html">⚙ <span>Settings</span></a>
     </aside>
     <h1 class="visually-hidden">Library</h1>
-    <div id="game-count" style="text-align:left;color:#9aabc2;margin:0 0 10px;font-weight:600">Total Games: 0</div>
+    <div class="games-heading"><h2>All Games</h2><div id="game-count" style="text-align:left;color:#9aabc2;margin:0;font-weight:600">Total Games: 0</div></div>
     <div class="popular-controls" role="group" aria-label="Game categories">
       <button type="button" id="all-games-button" class="filter-btn secondary active" aria-pressed="true">All Games</button>
       <button type="button" id="popular-button" class="filter-btn" aria-pressed="false">Popular</button>
@@ -1753,6 +1754,24 @@
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("./sw.js").catch(error => console.warn("PWA registration failed:", error));
     }
+      // Use an existing library cover for the hero artwork once cards have loaded.
+    (() => {
+      const target = document.querySelector(".featured-art");
+      const gameList = document.getElementById("list");
+      if (!target || !gameList) return;
+      const applyArtwork = () => {
+        const cover = gameList.querySelector(".game-art img");
+        if (!cover || !cover.src) return false;
+        target.style.backgroundImage = 'linear-gradient(90deg,rgba(5,12,23,.2),rgba(5,12,23,.12)),url("' + cover.src.replace(/"/g, "%22") + '")';
+        target.style.backgroundSize = "cover";
+        target.style.backgroundPosition = "center 35%";
+        target.style.opacity = ".58";
+        return true;
+      };
+      if (applyArtwork()) return;
+      const observer = new MutationObserver(() => { if (applyArtwork()) observer.disconnect(); });
+      observer.observe(gameList, { childList:true, subtree:true });
+    })();
   </script>
 
 
