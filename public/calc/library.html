@@ -372,6 +372,8 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
 @media(max-width:850px){.library-tools{grid-template-columns:1fr 1fr}.rom-tool{grid-column:1/-1}}
 @media(max-width:650px){body{padding:56px 10px 24px!important}.launcher-sidebar{position:static;width:auto;display:flex;overflow-x:auto}.side-label{display:none}.side-link{flex:0 0 auto;width:auto}.games-toolbar{align-items:flex-start;flex-direction:column}.catalog-actions{width:100%;justify-content:flex-end}.library-tools{grid-template-columns:1fr}.rom-tool{grid-column:auto}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+.game-meta{display:block;padding:1px 10px 8px;color:#8794b2;font-size:8px}.card-actions{display:flex;gap:5px;padding:0 8px 8px}.card-play{flex:1;min-height:27px;padding:5px 8px;border-radius:5px;background:#6d28d9;color:#fff;font-size:9px}.card-play:hover{background:#7c3aed}.card-more{width:28px;min-width:28px;padding:0;border:1px solid var(--library-border);border-radius:5px;background:#0d1730;color:#d5dcf1;font-size:14px}.view-button{min-width:28px}.view-button.active{background:#6d28d9;color:white}.filter-extra{margin:-3px 0 10px;padding:9px 12px;border:1px solid var(--library-border);border-radius:8px;background:#101a32;color:#c4cce1;font-size:10px}.filter-extra[hidden]{display:none!important}body.list-view #list{grid-template-columns:1fr}body.list-view #list .item{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}body.list-view #list .game-card{display:contents}body.list-view #list .game-art{grid-column:1;grid-row:1/4;width:78px;aspect-ratio:1}body.list-view #list .item-title{grid-column:2;grid-row:1;padding:8px 12px;min-height:0}body.list-view #list .game-meta{grid-column:2;grid-row:2;padding:0 12px}body.list-view #list .card-actions{grid-column:2;grid-row:3;padding:2px 12px 8px}body.list-view #list .favorite-toggle{left:50px;right:auto;top:6px}
   </style>
 
 <script id="fullscreen-script">
@@ -483,10 +485,14 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
     <div class="games-toolbar"><div class="games-heading"><h2>All Games</h2><div id="game-count">0 Games</div></div><div class="catalog-actions"><div class="view-toggle"><button id="grid-view-button" type="button" class="view-button active">▦</button><button id="list-view-button" type="button" class="view-button">☷</button></div><label class="sort-control">Sort by <select id="sort-games"><option value="default">Default</option><option value="title">A–Z</option><option value="recent">Recently Added</option></select></label><button id="filters-toggle" class="toolbar-filter" type="button">Filters</button></div></div>
     <div class="popular-controls" role="group" aria-label="Game categories">
       <button type="button" id="all-games-button" class="filter-btn secondary active" aria-pressed="true">All Games</button>
+      <button type="button" id="recent-button" class="filter-btn" aria-pressed="false">Recently Added</button>
       <button type="button" id="popular-button" class="filter-btn" aria-pressed="false">Popular</button>
       <button type="button" id="action-button" class="filter-btn" aria-pressed="false">Action</button>
       <button type="button" id="racing-button" class="filter-btn" aria-pressed="false">Racing</button>
       <button type="button" id="shooting-button" class="filter-btn" aria-pressed="false">Shooting</button>
+      <button type="button" id="sports-button" class="filter-btn" aria-pressed="false">Sports</button>
+      <button type="button" id="puzzle-button" class="filter-btn" aria-pressed="false">Puzzle</button>
+      <button type="button" id="arcade-button" class="filter-btn" aria-pressed="false">Arcade</button>
       <button type="button" id="fnaf-button" class="filter-btn" aria-pressed="false">FNAF</button>
       <button type="button" id="retro-button" class="filter-btn" aria-pressed="false">Retro</button>
       <button type="button" id="favorites-button" class="filter-btn" aria-pressed="false">★ Favorites</button>
@@ -572,6 +578,10 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
     const status = document.getElementById("status");
     const search = document.getElementById("search");
     const popularButton = document.getElementById("popular-button");
+    const recentButton = document.getElementById("recent-button");
+    const sportsButton = document.getElementById("sports-button");
+    const puzzleButton = document.getElementById("puzzle-button");
+    const arcadeButton = document.getElementById("arcade-button");
     const allGamesButton = document.getElementById("all-games-button");
     const actionButton = document.getElementById("action-button");
     const racingButton = document.getElementById("racing-button");
@@ -614,6 +624,7 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
     let favoriteUrls = new Set(readStoredList(FAVORITES_KEY).map(entry => entry.url));
     let searchFilterTimer = 0;
     let currentListOrder = "original";
+    let currentSort = "default";
     function scheduleFilterItems() {
       clearTimeout(searchFilterTimer);
       searchFilterTimer = setTimeout(() => {
@@ -1488,6 +1499,10 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
           item.dataset.name = `${title} ${filename}`.toLowerCase();
           item.dataset.popular = String(isPopularGame(title, filename));
           item.dataset.new = String(isNewGame(title, filename));
+          const normalizedTitle = normalizeGameName(title);
+          item.dataset.sports = String(/soccer|football|basketball|baseball|tennis|golf|bowling|boxing|wrestling|hockey|racing|skate|surf|volley|cricket|pool|billiard/.test(normalizedTitle));
+          item.dataset.puzzle = String(/puzzle|sudoku|mahjong|bloxorz|2048|wordle|crossword|match|brain|chess|checkers|sokoban|block|merge|memory/.test(normalizedTitle));
+          item.dataset.arcade = String(/arcade|pac.?man|donkey.?kong|frogger|space.?invader|galaga|asteroid|breakout|pong|pinball|flappy|snake|tetris/.test(normalizedTitle));
           for (const category of Object.keys(gameCategoryGroups)) {
             const rank = getGameCategoryRank(title, filename, category);
             item.dataset[category] = String(rank >= 0);
@@ -1559,17 +1574,23 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
           const favoriteButton=document.createElement("button");
           favoriteButton.type="button";
           favoriteButton.className="favorite-toggle";
+          favoriteButton.setAttribute("aria-label", isFavorite ? "Remove " + title + " from favorites" : "Add " + title + " to favorites");
           const isFavorite=favoriteUrls.has(filename);
           favoriteButton.classList.toggle("is-favorite",isFavorite);
           favoriteButton.textContent=isFavorite?"★ Favorited":"☆ Add to favorites";
-          favoriteButton.addEventListener("click",()=>toggleFavorite(filename,title,favoriteButton));
+          favoriteButton.addEventListener("click",(event)=>{event.stopPropagation();toggleFavorite(filename,title,favoriteButton);favoriteButton.setAttribute("aria-label",favoriteUrls.has(filename)?"Remove "+title+" from favorites":"Add "+title+" to favorites");});
           item.append(favoriteButton);
+          const meta=document.createElement("span");meta.className="game-meta";meta.textContent=item.dataset.sports==="true"?"Sports":item.dataset.puzzle==="true"?"Puzzle":item.dataset.arcade==="true"?"Arcade":item.dataset.action==="true"?"Action":"Game";item.append(meta);
+          const actions=document.createElement("div");actions.className="card-actions";
+          const play=document.createElement("button");play.type="button";play.className="card-play";play.textContent="Play";play.addEventListener("click",()=>openGame(filename,title));
+          const more=document.createElement("button");more.type="button";more.className="card-more";more.textContent="···";more.setAttribute("aria-label","Toggle favorite for "+title);more.addEventListener("click",()=>favoriteButton.click());
+          actions.append(play,more);item.append(actions);
           fragment.append(item);
         });
 
         list.append(fragment);
         status.textContent = filenames.length === 0 ? "No games found." : "";
-        document.getElementById("game-count").textContent = `Total Games: ${filenames.length}`;
+        document.getElementById("game-count").textContent = `${filenames.length.toLocaleString()} Games`;
         filterItems();
       } catch (error) {
         status.textContent = error.message;
@@ -1600,7 +1621,7 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
       activeGameFilter = filter;
       const isRetroView = filter === "retro";
       document.getElementById("emulatorjs-section").hidden = !isRetroView;
-      document.getElementById("archive-directory-section").hidden = !isRetroView;
+      document.getElementById("archive-directory-section").hidden = false;
       const emulatorFrame = document.getElementById("emulatorjs-frame");
       if (isRetroView && emulatorFrame && emulatorFrame.dataset.loaded !== "true") {
         const emulatorUrl = emulatorFrame.dataset.src;
@@ -1612,18 +1633,22 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
       clearTimeout(searchFilterTimer);
       searchFilterTimer = 0;
       // Retro is a dedicated emulator view; game cards remain in their normal categories.
-      document.getElementById("music-area").hidden = isRetroView;
-      document.getElementById("youtube-area").hidden = isRetroView;
+      document.getElementById("music-area").hidden = false;
+      document.getElementById("youtube-area").hidden = false;
       document.getElementById("recent-section").hidden = isRetroView || readStoredList(RECENT_KEY).length === 0;
       document.getElementById("status").hidden = isRetroView;
       document.getElementById("list").hidden = isRetroView;
       search.value = "";
       const buttons = {
         all: allGamesButton,
+        recent: recentButton,
         popular: popularButton,
         action: actionButton,
         racing: racingButton,
         shooting: shootingButton,
+        sports: sportsButton,
+        puzzle: puzzleButton,
+        arcade: arcadeButton,
         fnaf: fnafButton,
         retro: retroButton,
         favorites: favoritesButton
@@ -1660,16 +1685,20 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
         const matchesQuery = !query || name.includes(query);
         const favoriteMatch = activeGameFilter === "favorites" && favoriteUrls.has(item.dataset.filename);
         const retroMatch = activeGameFilter === "retro" && retroGameKeys.has(normalizeGameName(item.dataset.title));
-        const matchesCategory = activeGameFilter === "all" || favoriteMatch || retroMatch || (
+        const customCategoryMatch = ["sports","puzzle","arcade"].includes(activeGameFilter) && item.dataset[activeGameFilter] === "true";
+        const matchesCategory = activeGameFilter === "all" || favoriteMatch || retroMatch || (activeGameFilter === "recent" && item.dataset.new === "true") || customCategoryMatch || (
           item.dataset[activeGameFilter] === "true" &&
           (!categoryRanks || categoryTitleWinners.get(normalizeGameName(item.dataset.title)) === item)
         );
         item.style.display = matchesQuery && matchesCategory ? "" : "none";
       }
 
-      const desiredOrder = categoryRanks ? activeGameFilter : "original";
+      const desiredOrder = categoryRanks ? activeGameFilter : currentSort;
       if (desiredOrder !== currentListOrder) {
         items.sort((left, right) => {
+          if (currentSort === "title") return left.dataset.title.localeCompare(right.dataset.title);
+          if (currentSort === "recent" || activeGameFilter === "recent") return Number(right.dataset.new === "true") - Number(left.dataset.new === "true") || Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
+          if (currentSort === "popular" || activeGameFilter === "popular") return Number(right.dataset.popular === "true") - Number(left.dataset.popular === "true") || Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
           if (!categoryRanks) return Number(left.dataset.originalIndex) - Number(right.dataset.originalIndex);
           const rankKey = activeGameFilter + "Rank";
           const leftMatches = categoryTitleWinners.get(normalizeGameName(left.dataset.title)) === left;
@@ -1686,14 +1715,22 @@ body::before{opacity:.12;background:radial-gradient(ellipse at 70% 20%,rgba(109,
     }
 
     allGamesButton.addEventListener("click", () => setGameFilter("all"));
+    recentButton.addEventListener("click", () => setGameFilter("recent"));
     popularButton.addEventListener("click", () => setGameFilter("popular"));
     actionButton.addEventListener("click", () => setGameFilter("action"));
     racingButton.addEventListener("click", () => setGameFilter("racing"));
     shootingButton.addEventListener("click", () => setGameFilter("shooting"));
+    sportsButton.addEventListener("click", () => setGameFilter("sports"));
+    puzzleButton.addEventListener("click", () => setGameFilter("puzzle"));
+    arcadeButton.addEventListener("click", () => setGameFilter("arcade"));
     fnafButton.addEventListener("click", () => setGameFilter("fnaf"));
     retroButton.addEventListener("click", () => setGameFilter("retro"));
     favoritesButton.addEventListener("click", () => setGameFilter("favorites"));
     document.getElementById("clear-recent").addEventListener("click",()=>{saveStoredList(RECENT_KEY,[]);renderRecentGames();});
+    document.getElementById("sort-games").addEventListener("change",event=>{currentSort=event.target.value;currentListOrder="";filterItems();});
+    document.getElementById("filters-toggle").addEventListener("click",()=>{const panel=document.getElementById("filter-extra");panel.hidden=!panel.hidden;});
+    document.getElementById("grid-view-button").addEventListener("click",()=>document.body.classList.remove("list-view"));
+    document.getElementById("list-view-button").addEventListener("click",()=>document.body.classList.add("list-view"));
 
     function getSpotifyEmbedUrl(value) {
       try {
