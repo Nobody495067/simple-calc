@@ -562,6 +562,33 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
 #filter-extra .filter-btn.active,#filter-extra .filter-btn:hover{background:#6d28d9!important;border-color:#8b5cf6!important;color:#fff!important}
 @media(max-width:700px){#filter-extra{right:0;width:min(360px,calc(100vw - 20px))}.catalog-actions{position:relative}}
 
+
+/* Reference-matched game-card rebuild; navigation and header remain unchanged. */
+#library-view{padding-top:0!important}
+.games-toolbar{margin:0 0 12px!important;padding:0!important}
+.popular-controls{margin:0 0 14px!important;padding:0 0 4px!important}
+#list{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:12px!important;max-width:none!important;margin:0!important;align-items:stretch}
+#list .item{display:flex;flex-direction:column;min-width:0;padding:8px!important;overflow:hidden;border:1px solid #242644!important;border-radius:10px!important;background:#111224!important;box-shadow:none!important}
+#list .item:hover{transform:translateY(-2px);border-color:#393b70!important;background:#111224!important;filter:none}
+#list .game-card{display:flex;flex-direction:column;width:100%;min-width:0;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;text-align:left}
+#list .game-art{position:relative;display:block;width:100%;aspect-ratio:1/1.05!important;overflow:hidden;border-radius:7px!important;background:#171832!important}
+#list .game-art img{display:block;width:100%;height:100%;object-fit:cover!important}
+#list .game-art-fallback{background:#171832!important;color:#aeb0cc!important;text-shadow:none!important;font-size:14px!important}
+#list .game-art-fallback:before,#list .game-art-fallback:after{display:none!important}
+#list .game-badge{display:none!important}
+#list .favorite-toggle{position:absolute!important;top:6px!important;right:6px!important;left:auto!important;z-index:8;width:26px!important;min-width:26px!important;height:26px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14)!important;border-radius:50%!important;background:rgba(15,16,32,.78)!important;color:#fff!important;font-size:16px!important;line-height:1!important}
+#list .favorite-toggle.is-favorite{color:#facc15!important;border-color:rgba(250,204,21,.38)!important}
+#list .item-title{display:block;min-height:0!important;margin:8px 0 0!important;padding:0!important;overflow:hidden;color:#fff!important;font-size:13px!important;font-weight:750!important;line-height:1.25!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#list .game-meta{display:block;min-height:0!important;margin:2px 0 0!important;padding:0!important;overflow:hidden;color:#7e82a6!important;font-size:11px!important;line-height:1.25!important;white-space:nowrap;text-overflow:ellipsis}
+#list .card-actions{display:flex;align-items:center;gap:6px;margin-top:10px!important;padding:0!important}
+#list .card-play{flex:1 1 auto;height:30px!important;min-height:30px!important;padding:0 10px!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#6d3df2 0%,#5628d9 100%)!important;color:#fff!important;font-size:12px!important;font-weight:700!important}
+#list .card-more{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border:1px solid #2a2d52!important;border-radius:6px!important;background:#1a1c35!important;color:#d8d9ed!important;font-size:14px!important}
+#list .card-more:hover{background:#242747!important}
+#status{margin:10px auto!important}
+#list .game-art-fallback[hidden]{display:none!important}
+@media(max-width:700px){#list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+@media(min-width:1500px){#list{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important}}
+
   </style>
 
 <script id="fullscreen-script">
@@ -706,7 +733,7 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
       </div>
     </details>
 
-    </sect
+    </section>
     <div class="games-toolbar"><div class="games-heading"><h2>All Games</h2><div id="game-count">0 Games</div></div><div class="catalog-actions"><div class="view-toggle"><button id="grid-view-button" type="button" class="view-button active">▦</button><button id="list-view-button" type="button" class="view-button">☷</button></div><label class="sort-control">Sort by <select id="sort-games"><option value="default">Default</option><option value="title">A–Z</option><option value="recent">Recently Added</option><option value="popular">Popular</option></select></label><button id="filters-toggle" class="toolbar-filter" type="button" aria-expanded="false" aria-controls="filter-extra"><span class="filter-button-icon" aria-hidden="true">☷</span> Filters <span class="filter-caret" aria-hidden="true">⌄</span></button></div></div>
     <div class="filter-extra" id="filter-extra" hidden>
       <div class="filter-extra-heading">Quick filters</div>
@@ -745,15 +772,13 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
       <p>Choose Game Boy Advance, NES, or SNES, then load a ROM file you own or a homebrew game. Your ROM stays in your browser session.</p>
       <iframe id="emulatorjs-frame" title="EmulatorJS retro game player" src="about:blank" data-src="https://nobody495067.github.io/simple-calc/calc/emulatorjs-player.html" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
     </section>
-
-ion>
+ 
     <div id="status">Loading games...</div>
     <ul id="list"></ul>
     <section id="recent-section" class="recent-section" hidden aria-label="Recently played">
       <div class="section-heading"><h2>Recently played</h2><button type="button" id="clear-recent" class="small-action">Clear</button></div>
       <div id="recent-list" class="recent-list"></div>
-    </sect
-ion>
+    </section>
   </div>
 
   <div id="game-container">
@@ -1715,7 +1740,6 @@ ion>
 
           const art = document.createElement("span");
           art.className = "game-art";
-          art.setAttribute("aria-hidden", "true");
 
           const fallback = document.createElement("span");
           fallback.className = "game-art-fallback";
@@ -1762,11 +1786,6 @@ ion>
             art.prepend(image);
           }
 
-          const titleElement = document.createElement("span");
-          titleElement.className = "item-title";
-          titleElement.textContent = title;
-          button.append(art, titleElement);
-          item.append(button);
           const favoriteButton=document.createElement("button");
           favoriteButton.type="button";
           favoriteButton.className="favorite-toggle";
@@ -1775,8 +1794,16 @@ ion>
           favoriteButton.classList.toggle("is-favorite",isFavorite);
           favoriteButton.textContent=isFavorite?"★":"☆";
           favoriteButton.addEventListener("click",(event)=>{event.stopPropagation();toggleFavorite(filename,title,favoriteButton);favoriteButton.setAttribute("aria-label",favoriteUrls.has(filename)?"Remove "+title+" from favorites":"Add "+title+" to favorites");});
-          item.append(favoriteButton);
-          const meta=document.createElement("span");meta.className="game-meta";meta.textContent=item.dataset.sports==="true"?"Sports":item.dataset.puzzle==="true"?"Puzzle":item.dataset.arcade==="true"?"Arcade":item.dataset.action==="true"?"Action":"Game";item.append(meta);
+          art.append(favoriteButton);
+
+          const titleElement = document.createElement("span");
+          titleElement.className = "item-title";
+          titleElement.textContent = title;
+          const meta=document.createElement("span");
+          meta.className="game-meta";
+          meta.textContent=item.dataset.sports==="true"?"Sports":item.dataset.puzzle==="true"?"Puzzle":item.dataset.arcade==="true"?"Arcade":item.dataset.action==="true"?"Action":"Game";
+          button.append(art, titleElement, meta);
+          item.append(button);
           const actions=document.createElement("div");actions.className="card-actions";
           const play=document.createElement("button");play.type="button";play.className="card-play";play.textContent="Play";play.addEventListener("click",()=>openGame(filename,title));
           const more=document.createElement("button");more.type="button";more.className="card-more";more.textContent="···";more.setAttribute("aria-label","Toggle favorite for "+title);more.addEventListener("click",()=>favoriteButton.click());
