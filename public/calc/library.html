@@ -576,7 +576,7 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
 #list .game-art-fallback{background:#171832!important;color:#aeb0cc!important;text-shadow:none!important;font-size:14px!important}
 #list .game-art-fallback:before,#list .game-art-fallback:after{display:none!important}
 #list .game-badge{display:none!important}
-#list .favorite-toggle{position:absolute!important;top:6px!important;right:6px!important;left:auto!important;z-index:8;width:26px!important;min-width:26px!important;height:26px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14)!important;border-radius:50%!important;background:rgba(15,16,32,.78)!important;color:#fff!important;font-size:16px!important;line-height:1!important}
+#list .favorite-toggle{position:absolute!important;top:14px!important;right:14px!important;left:auto!important;z-index:8;width:26px!important;min-width:26px!important;height:26px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14)!important;border-radius:50%!important;background:rgba(15,16,32,.78)!important;color:#fff!important;font-size:16px!important;line-height:1!important}
 #list .favorite-toggle.is-favorite{color:#facc15!important;border-color:rgba(250,204,21,.38)!important}
 #list .item-title{display:block;min-height:0!important;margin:8px 0 0!important;padding:0!important;overflow:hidden;color:#fff!important;font-size:13px!important;font-weight:750!important;line-height:1.25!important;white-space:nowrap!important;text-overflow:ellipsis!important}
 #list .game-meta{display:block;min-height:0!important;margin:2px 0 0!important;padding:0!important;overflow:hidden;color:#7e82a6!important;font-size:11px!important;line-height:1.25!important;white-space:nowrap;text-overflow:ellipsis}
@@ -1815,7 +1815,7 @@ body.community-tab-active .library-tools>.tool-card.active-community-tool .youtu
           favoriteButton.classList.toggle("is-favorite",isFavorite);
           favoriteButton.textContent=isFavorite?"★":"☆";
           favoriteButton.addEventListener("click",(event)=>{event.stopPropagation();toggleFavorite(filename,title,favoriteButton);favoriteButton.setAttribute("aria-label",favoriteUrls.has(filename)?"Remove "+title+" from favorites":"Add "+title+" to favorites");});
-          art.append(favoriteButton);
+          item.append(favoriteButton);
 
           const titleElement = document.createElement("span");
           titleElement.className = "item-title";
